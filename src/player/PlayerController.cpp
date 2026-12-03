@@ -205,7 +205,9 @@ void PlayerController::poll()
     m_playback.positionMs = qint64(m->number("time-pos") * 1000);
     m_playback.durationMs = qint64(m->number("duration") * 1000);
     m_playback.paused = m->flag("pause");
-    m_playback.buffering = m->flag("paused-for-cache") || (state == MpvItem::FileState::Loading && m_status.request);
+    // "seeking": after a jump (or starting from where it was left) mpv waits for data there without
+    // being paused for cache; on a torrent that part may still have to come from peers.
+    m_playback.buffering = m->flag("paused-for-cache") || m->flag("seeking") || (state == MpvItem::FileState::Loading && m_status.request);
     m_playback.volume = int(m->number("volume", 100));
     m_playback.muted = m->flag("mute");
     m_playback.speed = m->number("speed", 1.0);

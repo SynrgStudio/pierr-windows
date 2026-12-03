@@ -23,8 +23,11 @@ QString Paths::data()
 QString Paths::cache()
 {
     static const QString dir = [] {
+        // A PIERR_DATA run (--bench, --tour, tests) gets its own cache too: its torrents and images
+        // must not land in the real one.
+        const QString name = qEnvironmentVariableIsSet("PIERR_DATA") ? qEnvironmentVariable("PIERR_DATA") : QStringLiteral("Pierr");
         const QString base = qEnvironmentVariableIsSet("LOCALAPPDATA") ? qEnvironmentVariable("LOCALAPPDATA") : QDir::homePath();
-        return ensure(QDir::cleanPath(base + "/Pierr/cache"));
+        return ensure(QDir::cleanPath(base + "/" + name + "/cache"));
     }();
     return dir;
 }

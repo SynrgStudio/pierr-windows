@@ -59,7 +59,8 @@ the same data.
 - **Tests that open windows run on the hidden desktop** (`scripts\hidden-desktop.ps1`), never on
   the visible one: they would take the focus. mpv plays without audio output there (`ao=null`).
 - **`--bench` and `--tour` use their own data folders** (`Pierr-bench`, `Pierr-tour`, through
-  `PIERR_DATA`), never the real `%APPDATA%\Pierr`.
+  `PIERR_DATA`), never the real `%APPDATA%\Pierr`. The cache follows it too
+  (`%LOCALAPPDATA%\<PIERR_DATA>\cache`): before 0.2.5 test torrents landed in the real cache.
   - Measuring stays off the network: no TV discovery.
   - Screenshots stall the UI while they encode: never take one inside a frame-time measurement.
 - **Nothing listens on the network in tests.** Use `PIERR_LAN_HOST=127.0.0.1` and the fake TV
