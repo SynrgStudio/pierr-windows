@@ -42,7 +42,7 @@ the same data.
   - Windows Installer ignores the fourth number when it compares versions. `AllowSameVersionUpgrades`
     and `REINSTALLMODE` still make 0.2.0.1 replace 0.2.0; the updater compares all four.
 - rqbit at startup (`TorrentEngine::ensureStarted`):
-  - Its saved DHT port (`%LOCALAPPDATA%qbit\dht\cache\dht.json`) can land in a UDP range Windows
+  - Its saved DHT port (`%LOCALAPPDATA%\rqbit\dht\cache\dht.json`) can land in a UDP range Windows
     reserves (Hyper-V, WSL; `netsh int ipv4 show excludedportrange protocol=udp`): error 10013. Pierr
     moves that file to `dht.json.old` and starts again, so rqbit picks a new port; only then the
     fallback without DHT persistence.
