@@ -75,7 +75,7 @@ private:
     struct Remote;
     bool signedIn() const;
     QCoro::Task<Result> doPull();
-    QCoro::Task<bool> mergeProgress(Remote r, MediaItem item);
+    QCoro::Task<bool> mergeProgress(Remote r, MediaItem item, std::optional<SavedStream> stream);
     QCoro::Task<void> pushProgress(ProgressEntry entry, QString imdb);
     QCoro::Task<void> applyWatched(Media::Type type, QString imdb, QString title, QString poster, QStringList videoIds, bool watched, bool advance);
     QCoro::Task<QString> imdbFor(MediaItem item);

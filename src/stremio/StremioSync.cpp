@@ -124,8 +124,10 @@ QCoro::Task<StremioSync::Result> StremioSync::pull()
 QCoro::Task<StremioSync::Result> StremioSync::doPull()
 {
     QList<Remote> remote;
-    for (const QJsonObject &o : co_await m_account->libraryGet())
+    const QList<QJsonObject> raw = co_await m_account->libraryGet();
+    for (const QJsonObject &o : raw)
         if (auto r = Remote::parse(o)) remote.append(*r);
+    auto shared = std::make_shared<QHash<QString, QPair<QString, SavedStream>>>(SharedStream::read(raw));
     QHash<QString, Remote> byKey;
     for (const Remote &r : remote) byKey.insert(r.key(), r);
 
@@ -163,10 +165,13 @@ QCoro::Task<StremioSync::Result> StremioSync::doPull()
         if (r.inContinueWatching()) inProgress.append(r);
     std::sort(inProgress.begin(), inProgress.end(), [](const Remote &a, const Remote &b) { return a.watchedAt() > b.watchedAt(); });
     inProgress = inProgress.mid(0, kMaxContinue);
-    const QList<bool> merged = co_await Async::mapLimited<bool>(inProgress, 6, [this, resolve](Remote r) -> QCoro::Task<bool> {
+    const QList<bool> merged = co_await Async::mapLimited<bool>(inProgress, 6, [this, resolve, shared](Remote r) -> QCoro::Task<bool> {
         const auto item = co_await resolve(r);
         if (!item) co_return false;
-        co_return co_await mergeProgress(r, *item);
+        // The source it was played with there (SharedStream), when it is for this video.
+        std::optional<SavedStream> stream;
+        if (auto it = shared->constFind(r.id); it != shared->constEnd() && it->first == (r.videoId.isEmpty() ? r.id : r.videoId)) stream = it->second;
+        co_return co_await mergeProgress(r, *item, stream);
     });
     Result result;
     result.continueWatching = int(std::count(merged.begin(), merged.end(), true));
@@ -235,7 +240,7 @@ QCoro::Task<StremioSync::Result> StremioSync::doPull()
     co_return result;
 }
 
-QCoro::Task<bool> StremioSync::mergeProgress(Remote r, MediaItem item)
+QCoro::Task<bool> StremioSync::mergeProgress(Remote r, MediaItem item, std::optional<SavedStream> stream)
 {
     if (r.duration <= 0) co_return false;
     const auto [season, episode] = r.episode();
@@ -267,6 +272,7 @@ QCoro::Task<bool> StremioSync::mergeProgress(Remote r, MediaItem item)
     if (entry.still.isEmpty() && ep) entry.still = ep->stillPath;
     if (entry.imdbId.isEmpty() && r.id.startsWith(QLatin1String("tt"))) entry.imdbId = r.id;
     Handoff::takeRemote(entry, r.timeOffset, r.duration, r.watchedAt());
+    if (stream) entry.lastStream = stream;
     m_progress->save(entry);
     co_return true;
 }
@@ -482,7 +488,10 @@ QCoro::Task<void> StremioSync::pushProgress(ProgressEntry entry, QString imdb)
     if (!watchedBits.isEmpty()) changes.insert("watched", watchedBits);
     base.insert("state", with(state, changes));
     base.insert("_mtime", now);
-    co_await m_account->libraryPut({base});
+    QList<QJsonObject> put{base};
+    // The source goes along (SharedStream), so another device resumes with the same one.
+    if (!entry.finished() && SharedStream::shareable(entry.lastStream)) put.append(SharedStream::item(imdb, videoId, *entry.lastStream, now));
+    co_await m_account->libraryPut(put);
 }
 
 QJsonObject StremioSync::libraryEntry(const std::optional<QJsonObject> &existing, const QString &imdb, Media::Type type, const QString &title, const QString &poster, bool inLibrary)

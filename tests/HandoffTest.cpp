@@ -24,6 +24,44 @@ class HandoffTest : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    void sharedStreamRoundTrip()
+    {
+        SavedStream s;
+        s.infoHash = "0123456789abcdef0123456789abcdef01234567";
+        s.fileIdx = 3;
+        s.filename = "Movie.2019.2160p.mkv";
+        s.addonName = "Torrentio";
+        const QJsonObject item = SharedStream::item("tt4154796", "tt4154796", s, "2026-12-03T10:00:00.000Z");
+        QCOMPARE(item["_id"].toString(), QString("pierr-stream:tt4154796"));
+        QCOMPARE(item["removed"].toBool(), true);
+        const auto read = SharedStream::read({item});
+        QCOMPARE(read.value("tt4154796").first, QString("tt4154796"));
+        QVERIFY(read.value("tt4154796").second == s);
+    }
+
+    void sharedStreamFromAndroid()
+    {
+        // What the Android app writes (kotlinx: defaults and nulls left out).
+        const QJsonObject item{{"_id", "pierr-stream:tt0944947"}, {"type", "other"},
+            {"name", "{\"video\":\"tt0944947:1:2\",\"stream\":{\"url\":\"https://example.com/v.mkv\",\"filename\":\"v.mkv\",\"bingeGroup\":\"g\"}}"}};
+        const auto read = SharedStream::read({item, QJsonObject{{"_id", "tt0111161"}, {"name", "A movie"}}});
+        QCOMPARE(read.size(), 1);
+        QCOMPARE(read.value("tt0944947").first, QString("tt0944947:1:2"));
+        QCOMPARE(read.value("tt0944947").second.url, QString("https://example.com/v.mkv"));
+        QCOMPARE(read.value("tt0944947").second.bingeGroup, QString("g"));
+    }
+
+    void onlyLinksAndTorrentsAreShared()
+    {
+        SavedStream link;
+        link.url = "https://example.com/v.mkv";
+        QVERIFY(SharedStream::shareable(link));
+        SavedStream file;
+        file.url = "file:///C:/Videos/v.mkv";
+        QVERIFY(!SharedStream::shareable(file));
+        QVERIFY(!SharedStream::shareable(std::nullopt));
+    }
+
     void remotePastTheStartWasLeftElsewhere()
     {
         ProgressEntry e = entry("movie:1", 0, 0, false);

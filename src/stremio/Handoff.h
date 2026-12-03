@@ -2,8 +2,11 @@
 
 #include "Progress.h"
 
+#include <QHash>
+#include <QJsonObject>
 #include <QJsonValue>
 #include <QList>
+#include <QPair>
 
 #include <optional>
 
@@ -28,4 +31,21 @@ std::optional<ProgressEntry> pick(const QList<ProgressEntry> &entries, qint64 no
 std::optional<qint64> newestChange(const QJsonValue &result);
 /** "42:10", "1:02:03". */
 QString clock(qint64 ms);
+}
+
+/**
+ * The source a title was last played with, carried through the Stremio account so another device
+ * resumes with the same one. Stremio drops fields it doesn't know (on the item and in its state)
+ * and refuses other collections, so it travels as a hidden library item of its own: `_id`
+ * "pierr-stream:<imdb id>", type "other", removed (Stremio's clients don't show it), with the
+ * source as JSON in its name. Same format as the Android app (core/stremio/SharedStream.kt).
+ */
+namespace SharedStream {
+inline const QString Prefix = QStringLiteral("pierr-stream:");
+/** Worth sharing: a link or a torrent, not a file that only exists on this computer. */
+bool shareable(const std::optional<SavedStream> &stream);
+/** The hidden item for [imdb], saying [videoId] ("tt…" or "tt…:season:episode") played with [stream]. */
+QJsonObject item(const QString &imdb, const QString &videoId, const SavedStream &stream, const QString &nowIso);
+/** From the library's items: imdb id -> (video id, source). */
+QHash<QString, QPair<QString, SavedStream>> read(const QList<QJsonObject> &items);
 }

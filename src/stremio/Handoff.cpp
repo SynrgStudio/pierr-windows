@@ -2,6 +2,8 @@
 
 #include <QDateTime>
 #include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
 
 #include <algorithm>
 
@@ -51,4 +53,80 @@ QString Handoff::clock(qint64 ms)
     const qint64 h = s / 3600, m = s % 3600 / 60, sec = s % 60;
     const auto two = [](qint64 n) { return QStringLiteral("%1").arg(n, 2, 10, QLatin1Char('0')); };
     return h > 0 ? QStringLiteral("%1:%2:%3").arg(h).arg(two(m), two(sec)) : QStringLiteral("%1:%2").arg(m).arg(two(sec));
+}
+
+namespace SharedStream {
+namespace {
+// SavedStream as the Android app writes it (kotlinx): empty fields left out.
+QJsonObject toJson(const SavedStream &s)
+{
+    QJsonObject o;
+    auto text = [&](const char *name, const QString &v) { if (!v.isEmpty()) o.insert(name, v); };
+    text("url", s.url);
+    text("infoHash", s.infoHash);
+    if (s.fileIdx.isValid()) o.insert("fileIdx", s.fileIdx.toInt());
+    if (!s.trackers.isEmpty()) o.insert("trackers", QJsonArray::fromStringList(s.trackers));
+    text("filename", s.filename);
+    if (!s.headers.isEmpty()) o.insert("headers", QJsonObject::fromVariantMap(s.headers));
+    text("addonName", s.addonName);
+    text("label", s.label);
+    text("bingeGroup", s.bingeGroup);
+    return o;
+}
+
+SavedStream fromJson(const QJsonObject &o)
+{
+    SavedStream s;
+    s.url = o["url"].toString();
+    s.infoHash = o["infoHash"].toString();
+    if (o["fileIdx"].isDouble()) s.fileIdx = o["fileIdx"].toInt();
+    for (const QJsonValue &t : o["trackers"].toArray()) s.trackers.append(t.toString());
+    s.filename = o["filename"].toString();
+    s.headers = o["headers"].toObject().toVariantMap();
+    s.addonName = o["addonName"].toString();
+    s.label = o["label"].toString();
+    s.bingeGroup = o["bingeGroup"].toString();
+    return s;
+}
+}
+
+bool shareable(const std::optional<SavedStream> &stream)
+{
+    if (!stream) return false;
+    const QString &url = stream->url;
+    if (url.startsWith(QLatin1String("file:")) || url.startsWith(QLatin1String("content:"))) return false;
+    return !url.isEmpty() || !stream->infoHash.isEmpty();
+}
+
+QJsonObject item(const QString &imdb, const QString &videoId, const SavedStream &stream, const QString &nowIso)
+{
+    const QJsonObject payload{{"v", 1}, {"video", videoId}, {"stream", toJson(stream)}};
+    return QJsonObject{
+        {"_id", Prefix + imdb},
+        {"name", QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact))},
+        {"type", "other"},
+        {"poster", ""},
+        {"posterShape", "poster"},
+        {"removed", true},
+        {"temp", false},
+        {"_ctime", nowIso},
+        {"_mtime", nowIso},
+        {"state", QJsonObject{{"lastWatched", nowIso}, {"timeWatched", 0}, {"timeOffset", 0}, {"overallTimeWatched", 0},
+                              {"timesWatched", 0}, {"flaggedWatched", 0}, {"duration", 0}, {"noNotif", true}}},
+    };
+}
+
+QHash<QString, QPair<QString, SavedStream>> read(const QList<QJsonObject> &items)
+{
+    QHash<QString, QPair<QString, SavedStream>> out;
+    for (const QJsonObject &o : items) {
+        const QString id = o["_id"].toString();
+        if (!id.startsWith(Prefix)) continue;
+        const QJsonObject payload = QJsonDocument::fromJson(o["name"].toString().toUtf8()).object();
+        const QString video = payload["video"].toString();
+        if (video.isEmpty() || !payload["stream"].isObject()) continue;
+        out.insert(id.mid(Prefix.size()), {video, fromJson(payload["stream"].toObject())});
+    }
+    return out;
+}
 }

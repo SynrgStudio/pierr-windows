@@ -222,6 +222,10 @@ A task starts when it is called. The rules:
   marks it `elsewhere`; Home and a notification offer the newest from the last 24 h (checked at start
   and every 5 min, pulling only when `datastoreMeta` moved). Pushes send `lastWatched` = the entry's
   `updatedAt`, or our own plays would come back as "left elsewhere".
+  - The source goes along (`SharedStream`, same format as Android's `SharedStream.kt`): Stremio drops
+    unknown fields and refuses other collections, so each title gets a hidden library item
+    `pierr-stream:<imdb>` (type "other", removed) with the source as JSON in its `name`. Local files
+    aren't shared. A test reads what Android writes.
 
 ### The reader (comics and webtoons)
 
