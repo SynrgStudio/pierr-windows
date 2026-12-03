@@ -1,22 +1,23 @@
 # Pierr for Windows' corpus: what is true about it and can be published. The format is synrgs-web's CORPUS.md.
-# Numbers come from the released source (commit 24e9f9f, tag v0.2.4 of SynrgStudio/pierr-windows), the published
-# release, or the measurements in docs/DEVELOPMENT.md; each says which.
+# Numbers come from the released source (tags v0.2.4 and v0.2.5 of SynrgStudio/pierr-windows), the published
+# release, or the measurements in docs/DEVELOPMENT.md; each says which. The counts (texts, lines, files, tests) are
+# still those of 0.2.4.
 
 [project]
 name = "Pierr for Windows"
 short_name = "Pierr"
-version = "0.2.4"
-released = 2026-12-02
+version = "0.2.5"
+released = 2026-12-03
 license = "GPL-3.0-or-later"
 platforms = ["Windows 10 (64-bit)", "Windows 11"]
 language = "C++20 with Qt 6 Quick (QML); libmpv for video; rqbit (Rust) for torrents, as a separate process driven over its HTTP API"
 repo = "https://github.com/SynrgStudio/pierr-windows"
-download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.2.4/Pierr-0.2.4.msi"
+download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.2.5/Pierr-0.2.5.msi"
 releases = "https://github.com/SynrgStudio/pierr-android/releases"
-release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.2.4"
+release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.2.5"
 site = "https://pierr.synrgs.tech"
-status = "first public release; an unsigned MSI on GitHub Releases (published next to the Android APKs, never marked latest), not on any store"
-installer_sha256 = "f611349508b62cb0df6271fe1d7f658c30a2b1123446e5e0f1e2fa780ca96c0d"
+status = "early releases (0.2.4, 2026-12-02, was the first public one); an unsigned MSI on GitHub Releases (published next to the Android APKs, never marked latest), not on any store"
+installer_sha256 = "196f310d199dea1a8d0626c516e9f6c10b231204aae8c3ce8970238786d521b8"
 
 # The machine the measurements below were taken on (docs/DEVELOPMENT.md, "Measurements").
 [bench_machine]
@@ -37,11 +38,11 @@ icon = "icon.svg"
 # ---------------------------------------------------------------- the release
 
 [facts.installer_mb]
-value = 63.4
+value = 63.5
 unit = "MB"
-what = "size of the 0.2.4 installer as published (63,442,944 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
-source = "GitHub release windows-v0.2.4 of SynrgStudio/pierr-android, asset Pierr-0.2.4.msi (SHA-256 f611349508b62cb0df6271fe1d7f658c30a2b1123446e5e0f1e2fa780ca96c0d)"
-date = 2026-12-02
+what = "size of the 0.2.5 installer as published (63,463,424 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
+source = "GitHub release windows-v0.2.5 of SynrgStudio/pierr-android, asset Pierr-0.2.5.msi (SHA-256 196f310d199dea1a8d0626c516e9f6c10b231204aae8c3ce8970238786d521b8)"
+date = 2026-12-03
 
 [facts.languages]
 value = 3
@@ -221,6 +222,36 @@ unit = "% of one core"
 what = "about how much CPU 720p playback takes with mpv's hardware decoding on NVIDIA (NVDEC, zero-copy through CUDA)"
 source = "docs/DEVELOPMENT.md, mpv"
 date = 2026-11-28
+
+# ---------------------------------------------------------------- behavior added in 0.2.5 (from the source)
+
+[facts.handoff_window_hours]
+value = 24
+unit = "hours"
+what = "how long something left on another device is offered to continue here (Home card and notification)"
+source = "stremio/Handoff.h (WindowMs) at v0.2.5"
+date = 2026-12-03
+
+[facts.handoff_check_min]
+value = 5
+unit = "minutes"
+what = "how often Pierr checks the Stremio account for something left on another device while it runs (the first check 20 s after it starts), in the window or the notification area"
+source = "app/App.cpp (m_handoffCheck) at v0.2.5"
+date = 2026-12-03
+
+[facts.dht_wait_s]
+value = 8
+unit = "s"
+what = "longest the torrent engine waits, right after it starts, to find peers through the DHT before the first torrent is added (usually well under a second)"
+source = "torrent/TorrentEngine.cpp (kDhtWaitMs) at v0.2.5"
+date = 2026-12-03
+
+[facts.torrent_add_tries]
+value = 3
+unit = "tries"
+what = "times a magnet link is added to the engine before giving up, each allowed 30 s"
+source = "torrent/TorrentEngine.cpp at v0.2.5"
+date = 2026-12-03
 
 # ---------------------------------------------------------------- behavior (from the source, not measured)
 

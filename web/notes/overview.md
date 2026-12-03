@@ -1,13 +1,13 @@
 ---
 title: What Pierr for Windows is
 status: stable
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Pierr for Windows is a native Windows app for movies and TV shows that works with a Stremio account, plus a
 reader for comics and webtoons. It is the Windows version of Pierr for Android (`android.md`): the same features,
 the same interface texts and the same kind of data. It is an independent project. Version and date are in
-`facts.toml` (`[project]`); 0.2.4 is the first public release.
+`facts.toml` (`[project]`); 0.2.4 was the first public release.
 
 Pictures: `home.jpg`, `title-movie.jpg`, `title-series.jpg`, `person.jpg`, `search.jpg`, `continue.jpg`,
 `settings.jpg`.
@@ -33,6 +33,8 @@ Pictures: `home.jpg`, `title-movie.jpg`, `title-series.jpg`, `person.jpg`, `sear
 - **Drop on the window** a video, a `.torrent` file or a magnet link to play it, a subtitle file to add it to
   what is playing, or a comic to read it.
 - **Play on a TV:** Chromecasts (Google TV too) and DLNA TVs on the same network (`cast.md`).
+- **Keep watching on another device:** stop on the phone and continue on the PC, or the other way around, with
+  the same stream; a card on Home and a Windows notification offer it (`player.md`).
 - **Continue tab:** what you're halfway through, new episodes of the series you follow and what's coming soon. A
   Windows notification when a followed series gets a new episode.
 - **Downloads** to watch offline: one episode or movie, a whole season, or smart downloads that keep the next
@@ -66,5 +68,5 @@ window, mouse and keyboard, a player that starts quickly, and the same library a
 
 ## Status
 
-0.2.4 is the first public release: an unsigned MSI on GitHub Releases, published in the Android repository's
+0.2.4 (2026-12-02) was the first public release, and 0.2.5 followed the next day: an unsigned MSI on GitHub Releases, published in the Android repository's
 releases (`[project].releases`) and never marked "latest". It is not on the Microsoft Store or any other store.

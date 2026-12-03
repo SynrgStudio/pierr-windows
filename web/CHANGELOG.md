@@ -1,5 +1,18 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-03 (0.2.5)
+
+- For Pierr for Windows 0.2.5.
+- `facts.toml`: version, date, links, installer size and SHA-256, status; new behavior facts
+  `handoff_window_hours`, `handoff_check_min`, `dht_wait_s`, `torrent_add_tries`. The counts are still 0.2.4's.
+- `player.md`: "Keep watching on another device", including the stream that travels in a hidden library record;
+  the loading indicator.
+- `streams-and-torrents.md`: the torrent engine waits for the DHT, retries hung adds and recovers from a reserved
+  port.
+- `android.md`, `overview.md`, `install-and-updates.md`: the new versions and the shared feature.
+- `rules.md`: rule 8 says 0.2.5.
+- No pictures of the new card, notification or button yet.
+
 ## 2026-12-02
 
 - First version of the corpus, for Pierr for Windows 0.2.4, the first public release.

@@ -95,3 +95,24 @@ Windows counterpart of Android's picture-in-picture.
 Progress is saved while playing and when the player closes; a video counts as watched at `finished_pct`%.
 Resuming from Continue goes back into the player with the same stream and position. With a Stremio account the
 progress also goes to the account.
+
+While mpv waits for the video, after opening it or after a seek (for example to a part of a torrent that isn't
+downloaded yet), the player shows a loading indicator.
+
+## Keep watching on another device
+
+Since 0.2.5, something stopped on another device signed in to the same Stremio account (Pierr for Android, or
+Stremio) can be picked up on the PC, and the other way around. There is no server of Pierr's own: it is the
+account's library records.
+
+- **On the PC:** when Pierr finds a newer position for a title from elsewhere, Home shows a card ("Pick up where
+  you left off", with Keep watching and Not now), for `handoff_window_hours` hours, and Windows shows a
+  notification. Pierr checks every `handoff_check_min` minutes while it runs, in the window or the notification
+  area, and only downloads the library when the account says something changed. The notification can be turned
+  off in Settings.
+- **Sending:** a devices button in the player pauses and writes the position at once, so it is on the account
+  before the other device looks. Closing the player the usual way also writes it.
+- **The stream travels too:** Stremio's records drop fields they don't know, so the stream (a torrent or a link,
+  with its addon's name and title) goes in a separate hidden record of the same library, which Stremio doesn't
+  show. The other device continues from the same stream without asking; Pierr for Android reads and writes the
+  same record. Files from the PC's disk are not shared.

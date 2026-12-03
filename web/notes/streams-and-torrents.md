@@ -63,6 +63,11 @@ recording, an external link or a torrent with no seeds; it keeps the release of 
 - Pierr drives it over rqbit's own HTTP API, which listens on `127.0.0.1` only: add the magnet, pick the file,
   read the progress. The player streams the file from rqbit's local URL while it downloads, and rqbit fetches
   first the pieces the player asks for.
+- **Starting:** right after rqbit starts, Pierr waits until its DHT has found some peers (at most `dht_wait_s` s,
+  usually well under a second) before adding the first torrent, and a magnet add that hangs is tried again
+  (`torrent_add_tries` tries). If Windows has reserved the port rqbit used last time (Hyper-V and WSL reserve port
+  ranges), rqbit can't start; Pierr notices and starts it with a new port. Before 0.2.5, a torrent opened right
+  after Pierr started, for example from the "keep watching" card, could stay on "Connecting".
 - Many torrent results come without trackers; a list of well-known public trackers is added, as Stremio does.
 - **Warming up:** resting the mouse on a torrent in the list starts fetching it, so it plays sooner if picked;
   unpicked, it stops after `torrent_warm_s` s (at most two at a time).
@@ -74,6 +79,6 @@ recording, an external link or a torrent with no seeds; it keeps the release of 
   there reuses it.
 - **Downloads** of torrents use the same engine and are moved into the downloads folder when complete.
 
-## Not done in 0.2.4
+## Not done in 0.2.5
 
 - No limit on torrent upload, and no special handling of metered connections (the Android app has one).

@@ -1,7 +1,7 @@
 ---
 title: Pierr for Windows and Pierr for Android
 status: stable
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Pierr for Windows is the Windows version of Pierr for Android (`SynrgStudio/pierr-android`). Two separate apps,
@@ -10,7 +10,7 @@ one product.
 ## The same
 
 - **Features:** every feature added to one app is added to the other, in the way that suits each platform. The
-  0.2.4 release does for movies and TV what Android 0.9.0 does, with the platform differences in the table
+  0.2.5 release does for movies and TV what Android 0.11.0 does, with the platform differences in the table
   below, plus the reader.
 - **Interface texts:** the Windows app's `strings/` folder is copied from the Android app's string resources
   (`scripts/sync-strings.ps1`), so both say the same things in English, Spanish and Brazilian Portuguese; only
@@ -21,6 +21,9 @@ one product.
   checked by unit tests against Stremio's examples on both), the same metadata sources (TMDB's keyless addon or a
   personal key, Wikidata), and the same backup file format: a backup made on one can be imported on the other
   (the Stremio sign-in and the TMDB key are never in it).
+- **Keep watching on another device** (Windows 0.2.5, Android 0.11.0): what was stopped on one is offered on the
+  other, with the same stream, through the Stremio account's library (`player.md`). Both read and write the same
+  hidden record for the stream, so a phone and a PC hand over to each other either way.
 - **Rules for automatic choices:** "Play the best stream right away", season downloads and smart downloads choose
   with the same limits and the same order; the next episode prefers the same release; intros are learned the
   same way (same 20–180 s jump in the first 10 minutes).
@@ -43,10 +46,11 @@ one product.
 | Comic and webtoon reader | no | yes (`reader.md`) |
 | Install | signed APKs; Obtainium | unsigned per-user MSI |
 
-The reader is the one feature in 0.2.4 that only the Windows app has. The project's rule is that the Android app
+The reader is the one feature in 0.2.5 that only the Windows app has. The project's rule is that the Android app
 gets it too, but that is not in a release yet: don't announce it for Android.
 
 ## Versions
 
 The two apps have their own version numbers: Pierr for Android 0.9.0 and Pierr for Windows 0.2.4 were both
-published on 2026-12-02.
+published on 2026-12-02; Android 0.11.0 and Windows 0.2.5, which brought "keep watching on another device", on
+2026-12-03.
