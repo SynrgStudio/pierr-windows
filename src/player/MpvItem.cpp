@@ -138,7 +138,8 @@ void MpvItem::componentComplete()
 {
     QQuickFramebufferObject::componentComplete();
     auto mpv = m_core->mpv;
-    if (m_silent) mpv_set_option_string(mpv, "ao", "null");
+    // PIERR_SILENT: no sound for test runs that play on the hidden desktop outside --bench.
+    if (m_silent || qEnvironmentVariableIsSet("PIERR_SILENT")) mpv_set_option_string(mpv, "ao", "null");
     mpv_initialize(mpv);
     mpv_observe_property(mpv, TimePos, "time-pos", MPV_FORMAT_DOUBLE);
     mpv_observe_property(mpv, Duration, "duration", MPV_FORMAT_DOUBLE);

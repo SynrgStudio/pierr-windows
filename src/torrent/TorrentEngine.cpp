@@ -44,6 +44,8 @@ const QSet<QString> kVideoExt = {"mkv", "mp4", "avi", "m4v", "webm", "mov", "ts"
 constexpr int kWarmMs = 60'000;
 /** At most this many warm at once: each one takes bandwidth from the others. */
 constexpr int kMaxWarm = 2;
+/** How long a fresh rqbit gets to find its first DHT nodes before torrents are added. */
+constexpr int kDhtWaitMs = 8'000;
 
 int freePort()
 {
@@ -87,6 +89,16 @@ QCoro::Task<int> TorrentEngine::ensureStarted()
     // The DHT state it keeps between launches binds a fixed UDP port: with another rqbit running
     // (a second Pierr, another app), it starts without it.
     int port = co_await launch({});
+    if (port <= 0 && m_log.join(QLatin1Char(' ')).contains(QLatin1String("persistent DHT"))) {
+        // Its saved DHT port can fall in a range Windows reserves (Hyper-V and WSL move those at
+        // boot: error 10013). Set that state aside and start again: rqbit picks and saves a new port.
+        const QString dht = qEnvironmentVariable("LOCALAPPDATA") + "/rqbit/dht/cache/dht.json";
+        QFile::remove(dht + ".old");
+        if (QFile::rename(dht, dht + ".old")) {
+            qInfo().noquote() << "torrent: rqbit's saved DHT port didn't work; starting with a new one";
+            port = co_await launch({});
+        }
+    }
     if (port <= 0) port = co_await launch({"--disable-dht-persistence", "--listen-port", QString::number(freePort())});
     if (port > 0) qInfo().noquote() << "torrent: rqbit started, API on port" << port;
     if (port <= 0) {
@@ -95,6 +107,19 @@ QCoro::Task<int> TorrentEngine::ensureStarted()
         throw HttpError(0, Strings::get("torrent_engine_not_started", {why}));
     }
     m_port = port;
+    // Ready to play means connected, not just answering: a magnet added before the DHT has any
+    // nodes can wait for peers that never come (a play right after Pierr opens, like a handoff).
+    const qint64 waitFrom = QDateTime::currentMSecsSinceEpoch();
+    int nodes = 0;
+    while (QDateTime::currentMSecsSinceEpoch() < waitFrom + kDhtWaitMs) {
+        try {
+            nodes = (co_await call("GET", "/dht/stats", {}, {}, 2'000))["routing_table_size"].toInt();
+        } catch (...) {
+        }
+        if (nodes > 0) break;
+        co_await Async::sleep(250);
+    }
+    qInfo().noquote() << "torrent: DHT has" << nodes << "nodes after waiting" << (QDateTime::currentMSecsSinceEpoch() - waitFrom) << "ms";
     co_return port;
 }
 
@@ -169,10 +194,10 @@ void TorrentEngine::pruneCache()
         if (f.lastModified().msecsTo(now) > 60LL * 24 * 3600'000) QFile::remove(f.absoluteFilePath());
 }
 
-QCoro::Task<QJsonObject> TorrentEngine::call(QByteArray verb, QString path, QByteArray body, QByteArray contentType)
+QCoro::Task<QJsonObject> TorrentEngine::call(QByteArray verb, QString path, QByteArray body, QByteArray contentType, int timeoutMs)
 {
     QNetworkRequest request(QUrl(base() + path));
-    request.setTransferTimeout(90'000);
+    request.setTransferTimeout(timeoutMs);
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     if (!contentType.isEmpty()) request.setHeader(QNetworkRequest::ContentTypeHeader, contentType);
     std::unique_ptr<QNetworkReply, void (*)(QNetworkReply *)> reply(
@@ -259,12 +284,15 @@ QCoro::Task<TorrentStream> TorrentEngine::add(SavedStream stream)
     const bool fromFile = added.has_value();
     const qint64 started = QDateTime::currentMSecsSinceEpoch();
     qInfo().noquote() << "torrent: adding" << hash << (fromFile ? "from its saved torrent file" : "from a magnet") << query;
-    if (!added) {
+    // From a magnet, rqbit answers once peers sent the metadata (usually 1-3 s). Now and then the
+    // first try just hangs while a retry answers at once: wait 30 s, three times, not 90 s once.
+    // An abandoned add holds nothing up in rqbit.
+    for (int attempt = 1; !added; ++attempt) {
         try {
-            added = co_await call("POST", "/torrents?" + query, magnet.toUtf8(), "text/plain");
+            added = co_await call("POST", "/torrents?" + query, magnet.toUtf8(), "text/plain", 30'000);
         } catch (const HttpError &e) {
-            qWarning().noquote() << "torrent: adding" << hash << "failed after" << (QDateTime::currentMSecsSinceEpoch() - started) << "ms:" << e.text;
-            throw;
+            qWarning().noquote() << "torrent: adding" << hash << "try" << attempt << "failed after" << (QDateTime::currentMSecsSinceEpoch() - started) << "ms:" << e.text;
+            if (e.code != 0 || attempt == 3) throw;
         }
     }
     qInfo().noquote() << "torrent: added" << hash << "in" << (QDateTime::currentMSecsSinceEpoch() - started) << "ms";

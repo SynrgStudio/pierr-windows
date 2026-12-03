@@ -86,7 +86,7 @@ private:
 
     QCoro::Task<int> ensureStarted();
     QCoro::Task<int> launch(QStringList options);
-    QCoro::Task<QJsonObject> call(QByteArray verb, QString path, QByteArray body = {}, QByteArray contentType = {});
+    QCoro::Task<QJsonObject> call(QByteArray verb, QString path, QByteArray body = {}, QByteArray contentType = {}, int timeoutMs = 90'000);
     QCoro::Task<TorrentStream> add(SavedStream stream);
     void saveMetadata(int torrentId, const QString &hash);
     void cancelWarm(const std::shared_ptr<Warm> &warm);

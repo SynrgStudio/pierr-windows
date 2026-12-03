@@ -41,6 +41,17 @@ the same data.
     (0.2.0 → 0.2.0.1 → 0.2.0.2); features bump the third.
   - Windows Installer ignores the fourth number when it compares versions. `AllowSameVersionUpgrades`
     and `REINSTALLMODE` still make 0.2.0.1 replace 0.2.0; the updater compares all four.
+- rqbit at startup (`TorrentEngine::ensureStarted`):
+  - Its saved DHT port (`%LOCALAPPDATA%qbit\dht\cache\dht.json`) can land in a UDP range Windows
+    reserves (Hyper-V, WSL; `netsh int ipv4 show excludedportrange protocol=udp`): error 10013. Pierr
+    moves that file to `dht.json.old` and starts again, so rqbit picks a new port; only then the
+    fallback without DHT persistence.
+  - It counts as started once its DHT has nodes (up to 8 s). A magnet added the moment rqbit comes up
+    can hang without peers: a handoff right after opening Pierr did, twice, while the same add a
+    few seconds later took 2 s.
+  - Adds from a magnet wait 30 s and retry, three times. An abandoned add holds nothing up in rqbit.
+- `PIERR_SILENT=1` plays without sound (mpv `ao=null`) outside `--bench`, for test runs that play on
+  the hidden desktop with `PIERR_DATA` set to a throwaway folder.
 - `pierr.log` in the data folder has Qt's warnings and QML errors, rqbit's warnings and how long each torrent took to add: the app has no console. The run before is in `pierr.previous.log`.
 
 ## Rules
