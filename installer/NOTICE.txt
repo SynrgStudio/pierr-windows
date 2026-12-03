@@ -1,0 +1,21 @@
+Pierr for Windows
+=================
+
+Pierr is free software under the GNU General Public License, version 3 or later (LICENSE.txt).
+Its source code: https://github.com/SynrgStudio/pierr-windows
+
+It includes these programs and libraries, each under its own license:
+
+- libmpv (mpv-player.io), the video player, in the build by shinchiro/mpv-winbuild-cmake
+  (release 20261111). GPL-3.0-or-later as built. Sources: https://github.com/mpv-player/mpv
+  and https://github.com/shinchiro/mpv-winbuild-cmake
+- Qt 6 (qt.io), LGPL-3.0, used as separate DLLs that can be replaced. Sources:
+  https://download.qt.io/official_releases/qt/
+- rqbit (https://github.com/ikatson/rqbit), the torrent engine, Apache-2.0.
+- QCoro (https://github.com/qcoro/qcoro), MIT.
+- libarchive (https://libarchive.org), BSD 2-Clause; zlib (https://zlib.net), zlib License;
+  liblzma from XZ Utils (https://tukaani.org/xz/), 0BSD.
+- The Microsoft Visual C++ runtime, under Microsoft's redistribution terms.
+- The Inter font (https://rsms.me/inter/), SIL Open Font License 1.1.
+
+Pierr doesn't host or provide any content: it shows what the addons you configure return.

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_fullscreen">Full screen (F)</string>
+    <string name="desktop_exit_fullscreen">Exit full screen (F)</string>
+    <string name="desktop_soon">This part of the app is coming soon on the computer.</string>
+    <string name="desktop_back">Back</string>
+    <string name="desktop_cast_back">Watch on the computer</string>
+    <string name="desktop_cast_none">Nothing found. The TV has to be on, and on the same network as the computer.</string>
+    <string name="desktop_cast_searching">Looking for TVs on this network…</string>
+    <string name="desktop_sound_boost_hint">Louder than the system's maximum, for quiet videos</string>
+    <string name="desktop_sleep_hint">Fades the volume out, then pauses.</string>
+    <string name="desktop_connect_body">Brings over your addons, what you're watching and your list, just like in Stremio and on your phone.</string>
+    <string name="desktop_open_folder">Open folder</string>
+    <string name="desktop_downloads_empty">Use the download button next to a source, or “Download season” on a series. They play without internet.</string>
+    <string name="desktop_app_language">App language</string>
+    <string name="desktop_app_language_hint">The language of the app itself. Titles and descriptions follow the metadata language.</string>
+    <string name="desktop_lang_system">Like the system</string>
+    <string name="desktop_downloads_subtitle">Movies and episodes to watch without internet, in a folder on this computer.</string>
+    <string name="desktop_download_folder">Download folder</string>
+    <string name="desktop_change_folder">Change…</string>
+    <string name="desktop_default_folder">Default</string>
+    <string name="desktop_backup_subtitle">Your progress, lists, settings and addons in one file, to keep or to move to another computer or the phone. Your Stremio sign-in and TMDB key are not saved in it.</string>
+    <string name="desktop_updates_subtitle">You have version %1$s. New ones come out on GitHub and install over this one without losing anything.</string>
+    <string name="desktop_update_hint">The app closes to install it; open it again when it's done.</string>
+    <string name="desktop_update_downloading">Downloading Pierr %1$s…</string>
+    <string name="desktop_update_installing">Installing Pierr %1$s…</string>
+    <!-- The Android app's text for these is written for the phone; the build leaves it out (desktop/build.gradle.kts). -->
+    <string name="settings_stremio_subtitle">Brings your addons and keeps “Continue watching” and “My list” the same here, in Stremio and on your phone.</string>
+    <string name="settings_password_note">The password is only used to start the session; Pierr keeps the session key, not the password.</string>
+    <string name="settings_backup_failed">That file isn't a Pierr backup</string>
+    <string name="stats_time">watched in Pierr</string>
+    <string name="continue_empty_text">What you start watching shows up here, including what you watch in Stremio or on your phone. New episodes of your shows too.</string>
+</resources>

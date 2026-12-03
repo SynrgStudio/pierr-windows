@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_fullscreen">Tela cheia (F)</string>
+    <string name="desktop_exit_fullscreen">Sair da tela cheia (F)</string>
+    <string name="desktop_soon">Esta parte do app chega em breve ao computador.</string>
+    <string name="desktop_back">Voltar</string>
+    <string name="desktop_cast_back">Assistir no computador</string>
+    <string name="desktop_cast_none">Nada encontrado. A TV precisa estar ligada e na mesma rede que o computador.</string>
+    <string name="desktop_cast_searching">Procurando TVs nesta rede…</string>
+    <string name="desktop_sound_boost_hint">Mais alto que o máximo do sistema, para vídeos baixos</string>
+    <string name="desktop_sleep_hint">Abaixa o volume aos poucos e depois pausa.</string>
+    <string name="desktop_connect_body">Traz seus addons, o que você está assistindo e sua lista, como no Stremio e no celular.</string>
+    <string name="desktop_open_folder">Abrir pasta</string>
+    <string name="desktop_downloads_empty">Use o botão de download ao lado de uma fonte, ou “Baixar temporada” numa série. Assista sem internet.</string>
+    <string name="desktop_app_language">Idioma do app</string>
+    <string name="desktop_app_language_hint">O idioma do próprio app. Títulos e descrições seguem o idioma dos metadados.</string>
+    <string name="desktop_lang_system">Como o sistema</string>
+    <string name="desktop_downloads_subtitle">Filmes e episódios para assistir sem internet, numa pasta deste computador.</string>
+    <string name="desktop_download_folder">Pasta de downloads</string>
+    <string name="desktop_change_folder">Mudar…</string>
+    <string name="desktop_default_folder">A padrão</string>
+    <string name="desktop_backup_subtitle">Seu progresso, listas, ajustes e addons num arquivo, para guardar ou levar para outro computador ou para o celular. Não salva o login do Stremio nem a chave do TMDB.</string>
+    <string name="desktop_updates_subtitle">Você tem a versão %1$s. As novas saem no GitHub e instalam por cima desta sem perder nada.</string>
+    <string name="desktop_update_hint">O app fecha para instalar; abra de novo quando terminar.</string>
+    <string name="desktop_update_downloading">Baixando Pierr %1$s…</string>
+    <string name="desktop_update_installing">Instalando Pierr %1$s…</string>
+    <string name="settings_stremio_subtitle">Traz seus addons e mantém “Continuar assistindo” e “Minha lista” iguais aqui, no Stremio e no celular.</string>
+    <string name="settings_password_note">A senha só é usada para iniciar a sessão; o Pierr guarda a chave da sessão, não a senha.</string>
+    <string name="settings_backup_failed">Esse arquivo não é um backup do Pierr</string>
+    <string name="stats_time">assistindo no Pierr</string>
+    <string name="continue_empty_text">O que você começar a assistir aparece aqui, inclusive o que assistir no Stremio ou no celular. Os novos episódios das suas séries também.</string>
+</resources>
