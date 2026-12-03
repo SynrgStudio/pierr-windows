@@ -71,7 +71,11 @@ public:
 void logToFile(QtMsgType type, const QMessageLogContext &, const QString &message)
 {
     static QFile *file = [] {
-        auto f = new QFile(Paths::data() + "/pierr.log");
+        // The last run's log is kept beside it: what went wrong is usually in the run before this one.
+        const QString path = Paths::data() + "/pierr.log", previous = Paths::data() + "/pierr.previous.log";
+        QFile::remove(previous);
+        QFile::rename(path, previous);
+        auto f = new QFile(path);
         // Without a log file the app still runs: write() then just fails.
         (void)f->open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text);
         return f;

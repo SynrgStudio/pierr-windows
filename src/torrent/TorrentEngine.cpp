@@ -88,8 +88,10 @@ QCoro::Task<int> TorrentEngine::ensureStarted()
     // (a second Pierr, another app), it starts without it.
     int port = co_await launch({});
     if (port <= 0) port = co_await launch({"--disable-dht-persistence", "--listen-port", QString::number(freePort())});
+    if (port > 0) qInfo().noquote() << "torrent: rqbit started, API on port" << port;
     if (port <= 0) {
         const QString why = m_error.isEmpty() ? Strings::get("torrent_unknown_error") : m_error;
+        qWarning().noquote() << "torrent: rqbit did not start:" << why;
         throw HttpError(0, Strings::get("torrent_engine_not_started", {why}));
     }
     m_port = port;
@@ -102,8 +104,12 @@ QCoro::Task<int> TorrentEngine::launch(QStringList options)
     auto process = new QProcess(this);
     process->setProcessChannelMode(QProcess::MergedChannels);
     connect(process, &QProcess::readyRead, this, [this, process] {
-        for (const QByteArray &line : process->readAll().split('\n'))
-            if (!line.trimmed().isEmpty()) m_log.append(QString::fromUtf8(line.trimmed()));
+        for (const QByteArray &line : process->readAll().split('\n')) {
+            if (line.trimmed().isEmpty()) continue;
+            m_log.append(QString::fromUtf8(line.trimmed()));
+            // rqbit runs with -v warn: what it says is worth keeping in pierr.log.
+            qInfo().noquote() << "rqbit:" << m_log.last();
+        }
         while (m_log.size() > 40) m_log.removeFirst();
     });
     QStringList args = {"-v", "warn"};
@@ -251,7 +257,17 @@ QCoro::Task<TorrentStream> TorrentEngine::add(SavedStream stream)
         }
     }
     const bool fromFile = added.has_value();
-    if (!added) added = co_await call("POST", "/torrents?" + query, magnet.toUtf8(), "text/plain");
+    const qint64 started = QDateTime::currentMSecsSinceEpoch();
+    qInfo().noquote() << "torrent: adding" << hash << (fromFile ? "from its saved torrent file" : "from a magnet") << query;
+    if (!added) {
+        try {
+            added = co_await call("POST", "/torrents?" + query, magnet.toUtf8(), "text/plain");
+        } catch (const HttpError &e) {
+            qWarning().noquote() << "torrent: adding" << hash << "failed after" << (QDateTime::currentMSecsSinceEpoch() - started) << "ms:" << e.text;
+            throw;
+        }
+    }
+    qInfo().noquote() << "torrent: added" << hash << "in" << (QDateTime::currentMSecsSinceEpoch() - started) << "ms";
     if (!(*added)["id"].isDouble()) throw HttpError(0, Strings::get("torrent_not_returned"));
     const int id = (*added)["id"].toInt();
     if (!fromFile) saveMetadata(id, hash);

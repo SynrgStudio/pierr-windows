@@ -41,7 +41,7 @@ the same data.
     (0.2.0 → 0.2.0.1 → 0.2.0.2); features bump the third.
   - Windows Installer ignores the fourth number when it compares versions. `AllowSameVersionUpgrades`
     and `REINSTALLMODE` still make 0.2.0.1 replace 0.2.0; the updater compares all four.
-- `pierr.log` in the data folder has Qt's warnings and QML errors: the app has no console.
+- `pierr.log` in the data folder has Qt's warnings and QML errors, rqbit's warnings and how long each torrent took to add: the app has no console. The run before is in `pierr.previous.log`.
 
 ## Rules
 
