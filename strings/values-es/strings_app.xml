@@ -13,6 +13,9 @@
     <string name="home_connect_title">Conectá tu cuenta de Stremio</string>
     <string name="home_connect_body">Trae tus addons, lo que estás viendo y tu lista, igual que en Stremio.</string>
     <string name="home_connect_action">Conectar</string>
+    <string name="home_windows_title">¿Ya probaste Pierr en Windows?</string>
+    <string name="home_windows_body">La misma app en la compu: entrá con tu cuenta de Stremio y seguí donde lo dejaste.</string>
+    <string name="home_windows_action">Ver</string>
     <string name="home_continue_watching">Seguir viendo</string>
     <string name="home_load_failed">No se pudo cargar</string>
     <string name="home_error_offline">Sin conexión</string>
@@ -197,4 +200,11 @@
     <string name="settings_lang_portuguese">Portugués</string>
     <!-- "Open with" or "Share" gave something the app cannot play. -->
     <string name="app_cant_open">Esto no se puede abrir</string>
+    <string name="home_handoff_title">Seguí donde lo dejaste</string>
+    <string name="home_handoff_body">%1$s, en otro dispositivo.</string>
+    <string name="home_handoff_action">Seguir viendo</string>
+    <string name="handoff_channel">Seguir viendo acá</string>
+    <string name="handoff_channel_description">Cuando dejás algo a medias en otro dispositivo con la misma cuenta de Stremio</string>
+    <string name="handoff_notification_title">¿Seguís viendo acá?</string>
+    <string name="settings_handoff_toggle">Avisarme cuando puedo seguir viendo acá</string>
 </resources>

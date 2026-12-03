@@ -53,6 +53,8 @@ class App : public QObject
     Q_PROPERTY(QString version READ version CONSTANT)
     Q_PROPERTY(bool hasTmdbKey READ hasTmdbKey NOTIFY settingsChanged)
     Q_PROPERTY(bool bench READ bench CONSTANT)
+    /** Something left part-way on another device (a progress entry with its "label"), or null. */
+    Q_PROPERTY(QVariant handoff READ handoff NOTIFY handoffChanged)
 public:
     static App &instance();
     static App *create(QQmlEngine *, QJSEngine *);
@@ -96,6 +98,11 @@ public:
     /** Carrying on with a Continue entry: its download, or its last source if it can play; null
      *  means its page has to choose. */
     Q_INVOKABLE QVariant resumeRequest(const QVariantMap &entry) const;
+    QVariant handoff() const;
+    /** "Not now" on the handoff card. */
+    Q_INVOKABLE void dismissHandoff(const QString &key);
+    /** A progress entry by its key (a notification's click), or null. */
+    Q_INVOKABLE QVariant progressEntry(const QString &key) const;
     /** Takes a title off Continue watching, here and in Stremio. */
     Q_INVOKABLE void removeFromContinue(const QVariantMap &entry);
     /** What was dropped on the window ([urls], or [text] such as a magnet link): {kind: "video",
@@ -123,6 +130,7 @@ Q_SIGNALS:
     void notify(const QString &title, const QString &text, const QVariantMap &action);
     /** Another Pierr was started (it handed over and quit): [arguments] are its files or links. */
     void openRequested(const QStringList &arguments);
+    void handoffChanged();
 
 private:
     explicit App(QObject *parent = nullptr);
@@ -148,10 +156,13 @@ private:
     bool m_bench = false;
     QTimer *m_episodeCheck = nullptr;
     QTimer *m_chapterCheck = nullptr;
+    QTimer *m_handoffCheck = nullptr;
     bool m_checkingChapters = false;
+    bool m_checkingHandoff = false;
 
     QCoro::Task<void> checkEpisodes();
     QCoro::Task<void> checkChapters();
+    QCoro::Task<void> checkHandoff();
     void announceFinished(const QString &downloadId);
     void applyStartWithWindows();
 };

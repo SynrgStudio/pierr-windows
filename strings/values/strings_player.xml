@@ -120,4 +120,6 @@
     <string name="cast_stop">Stop</string>
     <string name="cast_channel">Playing on a TV</string>
     <string name="subs_from_file">Load a subtitle file</string>
+    <string name="player_handoff">Keep watching on another device</string>
+    <string name="player_handoff_sent">Saved. Open Pierr on your other device to keep watching from here.</string>
 </resources>

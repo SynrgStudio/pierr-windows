@@ -1,12 +1,13 @@
 import QtQuick
 import Pierr
 
-// A round player button: translucent, accent when its panel is open.
+// A round player button: translucent, accent when its panel is open. [hint] shows under it on hover.
 Rectangle {
     id: button
     property string icon
     property int size: 42
     property bool active: false
+    property string hint: ""
     signal clicked()
 
     width: size
@@ -21,6 +22,15 @@ Rectangle {
         name: button.icon
         size: Math.round(button.size * 0.5)
         color: button.active ? Theme.accentInk : "white"
+    }
+    Rectangle {
+        anchors { top: parent.bottom; topMargin: 8; horizontalCenter: parent.horizontalCenter }
+        visible: button.hint !== "" && hover.hovered
+        width: hintLabel.implicitWidth + 20
+        height: hintLabel.implicitHeight + 10
+        radius: height / 2
+        color: "#E0000000"
+        Label { id: hintLabel; anchors.centerIn: parent; text: button.hint; style: Theme.labelMedium; color: "white" }
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: button.clicked() }

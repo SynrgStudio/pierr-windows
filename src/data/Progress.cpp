@@ -1,5 +1,6 @@
 #include "Progress.h"
 
+#include "Handoff.h"
 #include "Registry.h"
 
 #include <QDateTime>
@@ -62,6 +63,17 @@ std::optional<ProgressEntry> ProgressRepository::get(const QString &key) const
 void ProgressRepository::save(const ProgressEntry &entry)
 {
     m_store.update([&](ProgressData &d) { d.entries.insert(entry.key, entry); });
+}
+
+std::optional<ProgressEntry> ProgressRepository::handoff() const
+{
+    return Handoff::pick(m_store.value().entries.values(), QDateTime::currentMSecsSinceEpoch());
+}
+
+void ProgressRepository::dismissHandoff(const QString &key)
+{
+    if (!get(key)) return;
+    m_store.update([&](ProgressData &d) { d.entries[key].elsewhere = false; });
 }
 
 void ProgressRepository::dismiss(const QString &type, int id)

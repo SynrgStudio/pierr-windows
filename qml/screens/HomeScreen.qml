@@ -1,7 +1,8 @@
 import QtQuick
 import Pierr
 
-// Home: the hero, the Stremio card, Continue watching, and the same rows as the Android app.
+// Home: the hero, the Stremio, update and handoff cards, Continue watching, and the same rows as
+// the Android app.
 ScrollPage {
     id: home
     property int postersReady: 0
@@ -35,6 +36,15 @@ ScrollPage {
         active: Updater.visibleOnHome
         visible: active
         sourceComponent: UpdateCard { dismissible: true }
+    }
+
+    // Something left part-way on another device with the same Stremio account.
+    Loader {
+        x: Theme.gutter
+        width: Math.min(900, home.width - 2 * Theme.gutter)
+        active: !!App.handoff
+        visible: active
+        sourceComponent: HandoffCard { entry: App.handoff }
     }
 
     Column {
@@ -224,6 +234,51 @@ ScrollPage {
                     TapHandler { onTapped: hero.index = index }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                 }
+            }
+        }
+    }
+
+    component HandoffCard: Rectangle {
+        id: handoffCard
+        property var entry
+        objectName: "handoffCard"
+        height: handoffRow.implicitHeight + 36
+        radius: 18
+        color: Theme.surface
+        border.color: Theme.outline
+        border.width: 1
+        Row {
+            id: handoffRow
+            anchors { fill: parent; margins: 18 }
+            spacing: 16
+            RoundImage {
+                id: handoffThumb
+                anchors.verticalCenter: parent.verticalCenter
+                width: 128
+                height: 72
+                radius: 10
+                source: handoffCard.entry.still ? Theme.img(handoffCard.entry.still, "w300") : Theme.img(handoffCard.entry.backdrop, "w300")
+            }
+            Column {
+                width: parent.width - handoffThumb.width - handoffActions.width - 32
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 4
+                Label { text: S.t("home_handoff_title"); style: Theme.titleMedium; width: parent.width }
+                Label {
+                    width: parent.width
+                    text: S.t("home_handoff_body", [handoffCard.entry.label])
+                    style: Theme.bodyMedium
+                    color: Theme.textDim
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                }
+            }
+            Row {
+                id: handoffActions
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                PillButton { text: S.t("home_handoff_action"); icon: "play"; primary: true; onClicked: Nav.resume(handoffCard.entry) }
+                PillButton { text: S.t("common_not_now"); onClicked: App.dismissHandoff(handoffCard.entry.key) }
             }
         }
     }

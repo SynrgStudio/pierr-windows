@@ -4,6 +4,7 @@
 #include "Async.h"
 #include "ChapterUpdates.h"
 #include "Dropped.h"
+#include "Handoff.h"
 #include "Native.h"
 #include "StremioAccount.h"
 #include "Updater.h"
@@ -63,6 +64,18 @@ App::App(QObject *parent)
     connect(m_settings, &SettingsRepository::changed, this, &App::settingsChanged);
     connect(m_settings, &SettingsRepository::changed, this, [this] { Strings::instance().setLanguage(m_settings->current().appLanguage); });
     Strings::instance().setLanguage(m_settings->current().appLanguage);
+    connect(m_progress, &ProgressRepository::changed, this, &App::handoffChanged);
+}
+
+namespace {
+/** "Fight Club · 42:10" or "Breaking Bad · S1:E3 · 12:04". */
+QString handoffLabel(const ProgressEntry &e)
+{
+    QStringList parts{e.title};
+    if (e.season.isValid() && e.episode.isValid()) parts.append(Strings::get("common_episode_code", {e.season.toInt(), e.episode.toInt()}));
+    parts.append(Handoff::clock(e.positionMs));
+    return parts.join(QStringLiteral(" · "));
+}
 }
 
 void App::applyStartWithWindows()
@@ -104,6 +117,28 @@ QCoro::Task<void> App::checkEpisodes()
     QStringList shows;
     for (const auto &list : bySeries) shows.append(list.size() == 1 ? list.first().show : QStringLiteral("%1 (%2)").arg(list.first().show).arg(list.size()));
     Q_EMIT notify(Strings::get("common_new_episodes"), shows.join(", "), {{"tab", "home"}});
+}
+
+QCoro::Task<void> App::checkHandoff()
+{
+    // "Keep watching here": asks the account whether its library changed, pulls only then, and
+    // announces what was left part-way on another device, once.
+    if (m_checkingHandoff || m_settings->current().stremioAuthKey.isEmpty() || !m_settings->current().handoffAlerts) co_return;
+    m_checkingHandoff = true;
+    QPointer<App> self(this);
+    try {
+        co_await m_sync->pullIfChanged();
+    } catch (...) {
+    }
+    if (!self) co_return;
+    m_checkingHandoff = false;
+    if (!m_settings->current().handoffAlerts) co_return;  // turned off meanwhile
+    const auto entry = m_progress->handoff();
+    if (!entry) co_return;
+    const QString mark = entry->key + "@" + QString::number(entry->updatedAt);
+    if (m_settings->current().handoffNotified == mark) co_return;
+    m_settings->update([&](Settings &s) { s.handoffNotified = mark; });
+    Q_EMIT notify(Strings::get("handoff_notification_title"), handoffLabel(*entry), {{"resume", entry->key}});
 }
 
 void App::checkChaptersSoon()
@@ -185,6 +220,12 @@ void App::startBackgroundWork()
     connect(m_chapterCheck, &QTimer::timeout, this, [this] { Async::launch([this] { return checkChapters(); }); });
     m_chapterCheck->start();
     QTimer::singleShot(180'000, this, [this] { Async::launch([this] { return checkChapters(); }); });
+    // Something left part-way on another device: soon after the start's pull, then every five minutes.
+    m_handoffCheck = new QTimer(this);
+    m_handoffCheck->setInterval(5 * 60'000);
+    connect(m_handoffCheck, &QTimer::timeout, this, [this] { Async::launch([this] { return checkHandoff(); }); });
+    m_handoffCheck->start();
+    QTimer::singleShot(20'000, this, [this] { Async::launch([this] { return checkHandoff(); }); });
     connect(m_settings, &SettingsRepository::changed, this, &App::applyStartWithWindows);
     applyStartWithWindows();
     Updater::instance().checkInBackground();
@@ -217,6 +258,23 @@ void App::prefetch(const QVariantMap &map)
 void App::openUrl(const QString &url) const { QDesktopServices::openUrl(QUrl(url)); }
 
 void App::writeAll() { StoreBase::writeAll(); }
+
+QVariant App::handoff() const
+{
+    const auto entry = m_progress->handoff();
+    if (!entry) return {};
+    QVariantMap map = Json::toMap(*entry);
+    map.insert("label", handoffLabel(*entry));
+    return map;
+}
+
+void App::dismissHandoff(const QString &key) { m_progress->dismissHandoff(key); }
+
+QVariant App::progressEntry(const QString &key) const
+{
+    const auto entry = m_progress->get(key);
+    return entry ? QVariant(Json::toMap(*entry)) : QVariant();
+}
 
 void App::removeFromContinue(const QVariantMap &map)
 {

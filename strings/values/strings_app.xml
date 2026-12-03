@@ -16,6 +16,9 @@
     <string name="home_connect_title">Sign in to your Stremio account</string>
     <string name="home_connect_body">Brings over your addons, what you're watching and your list, just like in Stremio.</string>
     <string name="home_connect_action">Sign in</string>
+    <string name="home_windows_title">Have you tried Pierr on Windows?</string>
+    <string name="home_windows_body">The same app on your computer: sign in with your Stremio account and carry on where you left off.</string>
+    <string name="home_windows_action">Take a look</string>
     <string name="home_continue_watching">Continue watching</string>
     <string name="home_load_failed">Couldn't load</string>
     <string name="home_error_offline">No connection</string>
@@ -217,4 +220,11 @@
     <string name="settings_lang_portuguese">Portuguese</string>
     <!-- "Open with" or "Share" gave something the app cannot play. -->
     <string name="app_cant_open">This can't be opened</string>
+    <string name="home_handoff_title">Pick up where you left off</string>
+    <string name="home_handoff_body">%1$s, on another device.</string>
+    <string name="home_handoff_action">Keep watching</string>
+    <string name="handoff_channel">Keep watching here</string>
+    <string name="handoff_channel_description">When you stop something on another device with the same Stremio account</string>
+    <string name="handoff_notification_title">Keep watching here?</string>
+    <string name="settings_handoff_toggle">Tell me when I can keep watching here</string>
 </resources>

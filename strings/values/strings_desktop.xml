@@ -24,10 +24,11 @@
     <string name="desktop_update_hint">The app closes to install it; open it again when it's done.</string>
     <string name="desktop_update_downloading">Downloading Pierr %1$s…</string>
     <string name="desktop_update_installing">Installing Pierr %1$s…</string>
-    <!-- The Android app's text for these is written for the phone; the build leaves it out (desktop/build.gradle.kts). -->
+    <!-- The Android app's text for these is written for the phone; sync-strings.ps1 leaves it out. -->
     <string name="settings_stremio_subtitle">Brings your addons and keeps “Continue watching” and “My list” the same here, in Stremio and on your phone.</string>
     <string name="settings_password_note">The password is only used to start the session; Pierr keeps the session key, not the password.</string>
     <string name="settings_backup_failed">That file isn't a Pierr backup</string>
     <string name="stats_time">watched in Pierr</string>
     <string name="continue_empty_text">What you start watching shows up here, including what you watch in Stremio or on your phone. New episodes of your shows too.</string>
+    <string name="settings_handoff_note">When you stop something on another device with the same Stremio account (Pierr on your phone, Stremio). Checked every 5 minutes while Pierr is running, in the notification area too.</string>
 </resources>

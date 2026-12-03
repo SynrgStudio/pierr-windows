@@ -29,4 +29,5 @@
     <string name="settings_backup_failed">Esse arquivo não é um backup do Pierr</string>
     <string name="stats_time">assistindo no Pierr</string>
     <string name="continue_empty_text">O que você começar a assistir aparece aqui, inclusive o que assistir no Stremio ou no celular. Os novos episódios das suas séries também.</string>
+    <string name="settings_handoff_note">Quando você para algo em outro dispositivo com a mesma conta do Stremio (Pierr no celular, Stremio). Verificado a cada 5 minutos enquanto o Pierr está aberto, também na área de notificação.</string>
 </resources>

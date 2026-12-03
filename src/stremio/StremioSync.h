@@ -52,8 +52,12 @@ public:
     /** On app start or return: at most once a minute, errors stay quiet (offline is normal). */
     void pullInBackground();
     QCoro::Task<Result> pull();
-    /** After the player saves (pause, exit, end): send it, collapsing bursts into one write. */
-    void progressChanged(const ProgressEntry &entry);
+    /** For the background check: pulls only when the library changed since the last look, which
+     *  datastoreMeta tells without sending the items. True if it pulled. Throws when the pull fails. */
+    QCoro::Task<bool> pullIfChanged();
+    /** After the player saves (pause, exit, end): send it, collapsing bursts into one write.
+     *  [immediate] skips the wait: "keep watching on another device" wants it there now. */
+    void progressChanged(const ProgressEntry &entry, bool immediate = false);
     /** Removed from "Continue watching": back to 0 in the account too, which is what Stremio does. */
     void dismissed(const ProgressEntry &entry);
     void watchlistChanged(const MediaItem &item, const QString &imdbId, bool added);

@@ -28,7 +28,8 @@ class PlayerController : public QObject
     QML_ELEMENT
     Q_PROPERTY(MpvItem *mpv READ mpv WRITE setMpv NOTIFY mpvChanged)
     /** {request, preparing, error, torrent, externalSubs, loadingSubs, hasNext, nextUp, ended,
-     *  subtitleDelayMs, sleep, stoppedByTimer, intro, introUsed, introVisible, second, tracks, externalOn} */
+     *  subtitleDelayMs, sleep, stoppedByTimer, intro, introUsed, introVisible, second, tracks, externalOn,
+     *  canHandOff} */
     Q_PROPERTY(QVariantMap status READ status NOTIFY statusChanged)
     /** {positionMs, durationMs, paused, buffering, volume, muted, speed} — four times a second. */
     Q_PROPERTY(QVariantMap playback READ playback NOTIFY playbackChanged)
@@ -74,6 +75,9 @@ public:
     Q_INVOKABLE void playNext();
     /** Minutes (> 0), 0 for off, -1 for the end of the video. */
     Q_INVOKABLE void setSleepTimer(int minutes);
+    /** "Keep watching on another device": pauses and sends the position to the Stremio account
+     *  now, where Pierr on the other device (or Stremio) picks it up and offers it. */
+    Q_INVOKABLE void handOff();
     /** Leaves the player: saves where it was and lets the torrent rest. */
     Q_INVOKABLE void close();
     /** "Watch on a TV": looks for TVs while the picker is open. */
@@ -139,7 +143,9 @@ private:
     void poll();
     QVariantList loadedRanges() const;
     void onEnded();
-    void saveProgress(bool ended = false, bool flush = true);
+    void saveProgress(bool ended = false, bool flush = true, bool handOff = false);
+    /** A title the Stremio account can hold (an IMDb id), while signed in. */
+    bool canHandOff() const;
     void applyLook();
     void applyLanguagePreferences(const PlaybackRequest &request);
     void applyPreferredSubtitles();

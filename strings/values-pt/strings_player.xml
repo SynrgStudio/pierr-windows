@@ -105,4 +105,6 @@
     <string name="cast_stop">Parar</string>
     <string name="cast_channel">Reproduzindo na TV</string>
     <string name="subs_from_file">Carregar um arquivo de legenda</string>
+    <string name="player_handoff">Continuar em outro dispositivo</string>
+    <string name="player_handoff_sent">Pronto. Abra o Pierr no outro dispositivo e continue daqui.</string>
 </resources>

@@ -107,4 +107,6 @@
     <string name="cast_stop">Detener</string>
     <string name="cast_channel">Reproducción en la tele</string>
     <string name="subs_from_file">Cargar un archivo de subtítulos</string>
+    <string name="player_handoff">Seguir en otro dispositivo</string>
+    <string name="player_handoff_sent">Listo. Abrí Pierr en el otro dispositivo y seguí desde acá.</string>
 </resources>

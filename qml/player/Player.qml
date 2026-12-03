@@ -277,6 +277,13 @@ Item {
             Row {
                 anchors { right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter; verticalCenterOffset: -12 }
                 spacing: 10
+                ControlButton {
+                    objectName: "handOffButton"
+                    visible: !!root.status.canHandOff
+                    icon: "devices"
+                    hint: S.t("player_handoff")
+                    onClicked: controller.handOff()
+                }
                 ControlButton { icon: "cast"; active: root.panel === "cast"; onClicked: root.togglePanel("cast") }
                 ControlButton { icon: "subtitles"; active: root.panel === "tracks"; onClicked: root.togglePanel("tracks") }
                 ControlButton { icon: "tune"; active: root.panel === "sound"; onClicked: root.togglePanel("sound") }

@@ -213,6 +213,13 @@ Item {
                     subtitle: S.t("settings_alerts_subtitle")
                     Toggle { title: S.t("settings_alerts_toggle"); checked: screen.s.episodeAlerts; onToggled: on => screen.set("episodeAlerts", on) }
                     Toggle { title: S.t("reader_alerts_toggle"); checked: screen.s.chapterAlerts; onToggled: on => screen.set("chapterAlerts", on) }
+                    Toggle {
+                        visible: !!screen.s.stremioAuthKey
+                        title: S.t("settings_handoff_toggle")
+                        hint: S.t("settings_handoff_note")
+                        checked: screen.s.handoffAlerts
+                        onToggled: on => screen.set("handoffAlerts", on)
+                    }
                     Toggle { title: S.t("settings_close_to_tray"); hint: S.t("settings_close_to_tray_hint"); checked: screen.s.closeToTray; onToggled: on => screen.set("closeToTray", on) }
                     Toggle { title: S.t("settings_start_with_windows"); hint: S.t("settings_start_with_windows_hint"); checked: screen.s.startWithWindows; onToggled: on => screen.set("startWithWindows", on) }
                 }

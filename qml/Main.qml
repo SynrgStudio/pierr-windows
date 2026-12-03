@@ -49,10 +49,16 @@ Window {
         quitting = true
         Qt.quit()
     }
-    /** A notification's click: a title's page, a screen or a tab. */
+    /** A notification's click: a title's page, a screen, a tab, or something to resume (by its
+     *  progress key: "keep watching here"). */
     function runAction(action) {
         if (!action) return
         if (playing && !mini) return
+        if (action.resume) {
+            const entry = App.progressEntry(action.resume)
+            if (entry) resume(entry)
+            return
+        }
         if (action.tab) Nav.select(action.tab)
         if (action.screen) Nav.push(action.screen, action.props || {})
     }

@@ -1,6 +1,7 @@
 #include "StremioAccount.h"
 
 #include "AddonRepository.h"
+#include "Handoff.h"
 #include "Http.h"
 #include "Json.h"
 #include "Settings.h"
@@ -49,6 +50,11 @@ QCoro::Task<QList<QJsonObject>> StremioAccount::libraryGet(QStringList ids)
     for (const QJsonValue &v : result.toArray())
         if (v.isObject()) out.append(v.toObject());
     co_return out;
+}
+
+QCoro::Task<std::optional<qint64>> StremioAccount::libraryNewestChange()
+{
+    co_return Handoff::newestChange(co_await call("datastoreMeta", {{"authKey", requireAuth()}, {"collection", "libraryItem"}}));
 }
 
 QCoro::Task<void> StremioAccount::libraryPut(QList<QJsonObject> items)

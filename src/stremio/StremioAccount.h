@@ -4,6 +4,8 @@
 #include <QJsonObject>
 #include <QStringList>
 
+#include <optional>
+
 #include <QCoro/QCoroTask>
 
 class SettingsRepository;
@@ -17,6 +19,9 @@ public:
 
     /** Library items ("libraryItem" collection): all of them, or just [ids]. */
     QCoro::Task<QList<QJsonObject>> libraryGet(QStringList ids = {});
+    /** The time of the newest change in the library (epoch ms), from datastoreMeta (each item's id
+     *  and modification time, without the items): a cheap way to tell whether a pull is needed. */
+    QCoro::Task<std::optional<qint64>> libraryNewestChange();
     /** Writes whole library items (the server replaces each one by its _id). */
     QCoro::Task<void> libraryPut(QList<QJsonObject> items);
     QCoro::Task<void> login(QString email, QString password);

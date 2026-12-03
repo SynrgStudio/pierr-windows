@@ -264,7 +264,24 @@ void PlayerController::onEnded()
     }
 }
 
-void PlayerController::saveProgress(bool ended, bool flush)
+bool PlayerController::canHandOff() const
+{
+    return m_status.request && !m_status.request->imdbId.isEmpty() && !App::instance().settings()->current().stremioAuthKey.isEmpty();
+}
+
+void PlayerController::handOff()
+{
+    if (!canHandOff()) return;
+    if (m_castingHere) {
+        if (tv() && tv()->playing) m_cast.togglePause();
+    } else if (m_mpv) {
+        m_mpv->set("pause", "yes");
+    }
+    saveProgress(false, true, true);
+    Q_EMIT App::instance().notice(Strings::get("player_handoff_sent"));
+}
+
+void PlayerController::saveProgress(bool ended, bool flush, bool handOff)
 {
     if (!m_status.request) return;
     const PlaybackRequest &r = *m_status.request;
@@ -297,7 +314,7 @@ void PlayerController::saveProgress(bool ended, bool flush)
     }
     if (flush) {
         app.progress()->flush();
-        app.sync()->progressChanged(e);
+        app.sync()->progressChanged(e, handOff);
     }
 }
 
@@ -1140,6 +1157,7 @@ QVariantMap PlayerController::status() const
         {"second", s.second ? QVariant(subMap(*s.second)) : QVariant()},
         {"tracks", tracks},
         {"externalOn", s.externalOn ? QVariant(subMap(*s.externalOn)) : QVariant()},
+        {"canHandOff", canHandOff()},
     };
 }
 

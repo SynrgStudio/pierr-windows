@@ -56,6 +56,7 @@ struct ProgressEntry
     Q_PROPERTY(qint64 durationMs MEMBER durationMs)
     Q_PROPERTY(qint64 updatedAt MEMBER updatedAt)
     Q_PROPERTY(QVariant lastStream READ lastStreamVariant WRITE setLastStreamVariant)
+    Q_PROPERTY(QVariant elsewhere READ elsewhereVariant WRITE setElsewhereVariant)
     Q_PROPERTY(double fraction READ fraction STORED false)
     Q_PROPERTY(bool finished READ finished STORED false)
     Q_PROPERTY(int remainingMin READ remainingMin STORED false)
@@ -78,6 +79,10 @@ public:
     qint64 durationMs = 0;
     qint64 updatedAt = 0;
     std::optional<SavedStream> lastStream;
+    /** The position came from the Stremio account, newer than anything played here: it was left on
+     *  another device (the phone, Stremio). Playing it here saves a new entry, which clears it.
+     *  Written only when true, like the Android app (it leaves defaults out). */
+    bool elsewhere = false;
 
     double fraction() const { return durationMs > 0 ? std::clamp(double(positionMs) / durationMs, 0.0, 1.0) : 0.0; }
     bool finished() const { return durationMs > 0 && fraction() >= Finished; }
@@ -85,6 +90,8 @@ public:
 
     QVariant lastStreamVariant() const { return Json::variant(lastStream); }
     void setLastStreamVariant(const QVariant &v) { lastStream = Json::optional<SavedStream>(v); }
+    QVariant elsewhereVariant() const { return elsewhere ? QVariant(true) : QVariant(); }
+    void setElsewhereVariant(const QVariant &v) { elsewhere = v.toBool(); }
 
     static QString makeKey(Media::Type type, int id, QVariant season = {}, QVariant episode = {});
 };
@@ -190,6 +197,10 @@ public:
     const ProgressData &data() const { return m_store.value(); }
 
     void save(const ProgressEntry &entry);
+    /** The newest title left part-way on another device in the last day, if any (Handoff::pick). */
+    std::optional<ProgressEntry> handoff() const;
+    /** "Not now" on the handoff card: the title stays in Continue watching. */
+    void dismissHandoff(const QString &key);
     /** Takes a title out of "Continue watching" without forgetting what was watched: unfinished
      *  entries go back to the start (finished episodes keep their mark). */
     Q_INVOKABLE void dismiss(const QString &type, int id);

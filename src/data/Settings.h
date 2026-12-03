@@ -59,6 +59,9 @@ struct Settings
     Q_PROPERTY(QList<AddonEntry> addons MEMBER addons)
     Q_PROPERTY(bool addonsSeeded MEMBER addonsSeeded)
     Q_PROPERTY(bool stremioPromptDismissed MEMBER stremioPromptDismissed)
+    Q_PROPERTY(bool handoffAlerts MEMBER handoffAlerts)
+    Q_PROPERTY(qint64 libraryChangeSeen MEMBER libraryChangeSeen)
+    Q_PROPERTY(QString handoffNotified MEMBER handoffNotified)
     Q_PROPERTY(bool checkUpdates MEMBER checkUpdates)
     Q_PROPERTY(QString dismissedUpdate MEMBER dismissedUpdate)
     Q_PROPERTY(QString audioLanguage MEMBER audioLanguage)
@@ -102,6 +105,12 @@ public:
     bool addonsSeeded = false;
     /** "Not now" on the Home card that offers to link the Stremio account. */
     bool stremioPromptDismissed = false;
+    /** Notify when something was left part-way on another device signed in to the same account. */
+    bool handoffAlerts = true;
+    /** The newest library change the background check has seen (Stremio's datastoreMeta), epoch ms. */
+    qint64 libraryChangeSeen = 0;
+    /** The handoff already notified ("<key>@<updatedAt>"), so each one is announced once. */
+    QString handoffNotified;
     /** Look for new versions when the app opens. */
     bool checkUpdates = true;
     /** The version whose offer got "Not now". */

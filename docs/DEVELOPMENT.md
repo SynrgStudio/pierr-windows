@@ -218,6 +218,10 @@ A task starts when it is called. The rules:
   AppUserModelID (`SynrgStudio.Pierr`) is set at startup and on the installer's shortcuts.
 - **Notifications:** finished downloads, new episodes (`EpisodeCalendar::refresh`, every 3 hours)
   and new chapters of the followed series (every 6 hours). None in `--bench` or `--tour`.
+- **Handoff** (`stremio/Handoff`, `App::checkHandoff`): a pull that brings a position newer than ours
+  marks it `elsewhere`; Home and a notification offer the newest from the last 24 h (checked at start
+  and every 5 min, pulling only when `datastoreMeta` moved). Pushes send `lastWatched` = the entry's
+  `updatedAt`, or our own plays would come back as "left elsewhere".
 
 ### The reader (comics and webtoons)
 
@@ -307,7 +311,9 @@ folders, servers, extension stores. The app and its pages never name a store or 
     prints each step, with no window.
   - `--tour` covers the reader too when the tour's `reader.json` has a library folder, a server
     with the id `fake` (the fake OPDS), and the `local` Suwayomi.
-- `strings/*/strings_reader.xml` is Pierr's own (`sync-strings.ps1` leaves it).
+- `strings/*/strings_reader.xml` and `strings_desktop.xml` are Pierr's own (`sync-strings.ps1` leaves
+  them). Android text worded for the phone is left out by name in the script and has its own
+  version in `strings_desktop.xml`.
 
 ### Installer and updates
 

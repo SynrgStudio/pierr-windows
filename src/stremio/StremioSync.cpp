@@ -1,6 +1,7 @@
 #include "StremioSync.h"
 
 #include "AddonRepository.h"
+#include "Handoff.h"
 #include "Json.h"
 #include "Metadata.h"
 #include "Settings.h"
@@ -241,7 +242,7 @@ QCoro::Task<bool> StremioSync::mergeProgress(Remote r, MediaItem item)
     if (item.type == Media::Type::Tv && (!season.isValid() || !episode.isValid())) co_return false;
     const QString key = ProgressEntry::makeKey(item.type, item.id, season, episode);
     const auto local = m_progress->get(key);
-    if (local && local->updatedAt >= r.watchedAt() - kSkewMs) co_return false;
+    if (!Handoff::remoteIsNewer(local, r.watchedAt(), kSkewMs)) co_return false;
     std::optional<Episode> ep;
     if (season.isValid() && (!local || local->episodeTitle.isEmpty())) {
         try {
@@ -265,18 +266,34 @@ QCoro::Task<bool> StremioSync::mergeProgress(Remote r, MediaItem item)
     if (entry.episodeTitle.isEmpty() && ep) entry.episodeTitle = ep->name;
     if (entry.still.isEmpty() && ep) entry.still = ep->stillPath;
     if (entry.imdbId.isEmpty() && r.id.startsWith(QLatin1String("tt"))) entry.imdbId = r.id;
-    entry.positionMs = r.timeOffset;
-    entry.durationMs = r.duration;
-    entry.updatedAt = r.watchedAt();
+    Handoff::takeRemote(entry, r.timeOffset, r.duration, r.watchedAt());
     m_progress->save(entry);
     co_return true;
 }
 
-void StremioSync::progressChanged(const ProgressEntry &entry)
+QCoro::Task<bool> StremioSync::pullIfChanged()
+{
+    if (!signedIn()) co_return false;
+    std::optional<qint64> newest;
+    try {
+        newest = co_await m_account->libraryNewestChange();
+    } catch (...) {
+    }
+    if (newest && *newest <= m_settings->current().libraryChangeSeen) co_return false;
+    co_await pull();
+    if (newest) m_settings->update([&](Settings &s) { s.libraryChangeSeen = *newest; });
+    co_return true;
+}
+
+void StremioSync::progressChanged(const ProgressEntry &entry, bool immediate)
 {
     if (!signedIn() || entry.imdbId.isEmpty()) return;
     const QString key = Media::stremio(entry.type) + ":" + entry.imdbId;
     if (QTimer *old = m_pendingProgress.take(key)) old->deleteLater();
+    if (immediate) {
+        Async::launch([this, entry]() -> QCoro::Task<void> { co_await pushProgress(entry, entry.imdbId); });
+        return;
+    }
     auto timer = new QTimer(this);
     timer->setSingleShot(true);
     timer->setInterval(1'500);
@@ -448,7 +465,9 @@ QCoro::Task<void> StremioSync::pushProgress(ProgressEntry entry, QString imdb)
     }
     const QString now = iso(QDateTime::currentMSecsSinceEpoch());
     QJsonObject changes{
-        {"lastWatched", now},
+        // When it was watched here, not when it was sent: the next pull must see it as ours, not as
+        // something newer left on another device (ProgressEntry::elsewhere).
+        {"lastWatched", iso(entry.updatedAt)},
         // Finished: back to 0, which is also how Stremio takes it out of "continue watching".
         {"timeOffset", QJsonValue(entry.finished() ? 0 : entry.positionMs)},
         {"duration", QJsonValue(entry.durationMs)},

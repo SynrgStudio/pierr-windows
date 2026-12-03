@@ -29,4 +29,5 @@
     <string name="settings_backup_failed">Ese archivo no es una copia de Pierr</string>
     <string name="stats_time">vistas en Pierr</string>
     <string name="continue_empty_text">Lo que empieces a ver aparece acá, también lo que mires en Stremio o en el celular. Los episodios nuevos de tus series también.</string>
+    <string name="settings_handoff_note">Cuando dejás algo a medias en otro dispositivo con la misma cuenta de Stremio (Pierr en el celular, Stremio). Se revisa cada 5 minutos mientras Pierr está abierto, también en el área de notificaciones.</string>
 </resources>
