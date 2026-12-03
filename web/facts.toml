@@ -1,0 +1,495 @@
+# Pierr for Windows' corpus: what is true about it and can be published. The format is synrgs-web's CORPUS.md.
+# Numbers come from the released source (commit 24e9f9f, tag v0.2.4 of SynrgStudio/pierr-windows), the published
+# release, or the measurements in docs/DEVELOPMENT.md; each says which.
+
+[project]
+name = "Pierr for Windows"
+short_name = "Pierr"
+version = "0.2.4"
+released = 2026-12-02
+license = "GPL-3.0-or-later"
+platforms = ["Windows 10 (64-bit)", "Windows 11"]
+language = "C++20 with Qt 6 Quick (QML); libmpv for video; rqbit (Rust) for torrents, as a separate process driven over its HTTP API"
+repo = "https://github.com/SynrgStudio/pierr-windows"
+download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.2.4/Pierr-0.2.4.msi"
+releases = "https://github.com/SynrgStudio/pierr-android/releases"
+release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.2.4"
+site = "https://pierr.synrgs.tech"
+status = "first public release; an unsigned MSI on GitHub Releases (published next to the Android APKs, never marked latest), not on any store"
+installer_sha256 = "f611349508b62cb0df6271fe1d7f658c30a2b1123446e5e0f1e2fa780ca96c0d"
+
+# The machine the measurements below were taken on (docs/DEVELOPMENT.md, "Measurements").
+[bench_machine]
+gpu = "NVIDIA GeForce RTX 3090"
+where = "a hidden Windows desktop (scripts/hidden-desktop.ps1), release build, pierr.exe --bench"
+
+# The app's own look, for pages that want to match it. The same as Pierr for Android (qml/Theme.qml says so).
+[brand]
+accent = "#7DD3FC"
+accent_deep = "#38BDF8"
+background = "#07080B"
+surface = "#111318"
+text = "#F4F6FA"
+text_dim = "#A6AEBB"
+font = "Inter"
+icon = "icon.svg"
+
+# ---------------------------------------------------------------- the release
+
+[facts.installer_mb]
+value = 63.4
+unit = "MB"
+what = "size of the 0.2.4 installer as published (63,442,944 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
+source = "GitHub release windows-v0.2.4 of SynrgStudio/pierr-android, asset Pierr-0.2.4.msi (SHA-256 f611349508b62cb0df6271fe1d7f658c30a2b1123446e5e0f1e2fa780ca96c0d)"
+date = 2026-12-02
+
+[facts.languages]
+value = 3
+unit = "languages"
+what = "languages the interface ships in: English, Spanish and Brazilian Portuguese"
+source = "strings/values, strings/values-es, strings/values-pt and core/Strings.cpp at v0.2.4"
+date = 2026-12-02
+
+[facts.ui_strings]
+value = 587
+unit = "texts"
+what = "interface texts in each language (567 strings and 20 plurals), most of them shared with the Android app"
+source = "strings/*/strings_*.xml at v0.2.4, counted"
+date = 2026-12-02
+
+[facts.cpp_lines]
+value = 15114
+unit = "lines"
+what = "lines of C++ in the app (src/), without blank lines or comments"
+source = "src/**/*.cpp and *.h at v0.2.4, counted"
+date = 2026-12-02
+
+[facts.cpp_files]
+value = 130
+unit = "files"
+what = "C++ source and header files in the app (src/)"
+source = "src/ at v0.2.4, counted"
+date = 2026-12-02
+
+[facts.qml_lines]
+value = 6447
+unit = "lines"
+what = "lines of QML and JavaScript for the interface (qml/), without blank lines or comments; includes the two scripts that drive --bench and --tour"
+source = "qml/**/*.qml and *.js at v0.2.4, counted"
+date = 2026-12-02
+
+[facts.qml_files]
+value = 55
+unit = "files"
+what = "QML and JavaScript files of the interface (qml/)"
+source = "qml/ at v0.2.4, counted"
+date = 2026-12-02
+
+[facts.unit_tests]
+value = 43
+unit = "tests"
+what = "Qt Test functions in 9 test programs: Stremio's watched-marks format, subtitles and intro learning, magnet links and .torrent files, torrent piece ranges, Chromecast messages and discovery, comic archives, comic folders, OPDS feeds, and reading pasted links"
+source = "tests/*Test.cpp at v0.2.4, counted (data functions not included)"
+date = 2026-12-02
+
+[facts.bundled_stream_addons]
+value = 0
+unit = "addons"
+what = "stream addons that come with the app; the only addon it adds by itself is OpenSubtitles v3, for subtitles"
+source = "stremio/AddonRepository.cpp (seedDefaultsIfNeeded) at v0.2.4"
+date = 2026-12-02
+
+[facts.bundled_reader_sources]
+value = 0
+unit = "sources"
+what = "comic sources, servers or extension stores that come with the app; the user adds every one"
+source = "comics/ at v0.2.4"
+date = 2026-12-02
+
+[facts.libmpv_mib]
+value = 116
+unit = "MiB"
+what = "size of libmpv-2.dll, which is loaded only when the player first opens (delay-loaded), not at startup"
+source = "deps/mpv/libmpv-2.dll (121,789,952 bytes) and CMakeLists.txt (/DELAYLOAD) at v0.2.4"
+date = 2026-12-02
+
+# ---------------------------------------------------------------- measured (docs/DEVELOPMENT.md, "Measurements")
+# Release builds on the [bench_machine], 2026-11-28, before 0.2.4 was published. "Compose version" is the earlier
+# Windows version written with Compose Desktop (0.1.x), which this one replaced; it was never released publicly.
+
+[facts.first_frame_s_min]
+value = 0.42
+unit = "s"
+what = "launch to first frame, fastest"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.first_frame_s_max]
+value = 0.5
+unit = "s"
+what = "launch to first frame, slowest with the CPU idle"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.first_frame_busy_s]
+value = 0.7
+unit = "s"
+what = "launch to first frame with the CPU busy"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.first_frame_compose_s]
+value = 1.9
+unit = "s"
+what = "launch to first frame of the earlier Compose Desktop version, same machine"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.first_frame_before_warmup_s]
+value = 1.1
+unit = "s"
+what = "about how long the first frame took before Pierr started loading the GPU driver itself at launch (Native::warmUpGpu); after it, about 0.5 s"
+source = "docs/DEVELOPMENT.md, Startup"
+date = 2026-11-28
+
+[facts.video_first_frame_s_min]
+value = 0.95
+unit = "s"
+what = "click to the video's first frame, fastest (a 720p file over HTTP)"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.video_first_frame_s_max]
+value = 1.3
+unit = "s"
+what = "click to the video's first frame, slowest"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.video_first_frame_compose_s]
+value = 1.3
+unit = "s"
+what = "click to the video's first frame in the earlier Compose Desktop version"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.memory_home_mb]
+value = 230
+unit = "MB"
+what = "approximate working set with the Home screen open"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.memory_home_compose_mb]
+value = 335
+unit = "MB"
+what = "approximate working set with the Home screen open, earlier Compose Desktop version"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.fullscreen_frame_ms_min]
+value = 66
+unit = "ms"
+what = "going full screen: time to the first frame drawn at the new size, video included, fastest (the Compose version opened several windows and flashed)"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.fullscreen_frame_ms_max]
+value = 100
+unit = "ms"
+what = "going full screen: time to the first frame drawn at the new size, video included, slowest"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.home_scroll_fps]
+value = 60
+unit = "fps"
+what = "frame rate while scrolling the Home screen (scripted scroll in --bench)"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.home_scroll_max_frame_ms]
+value = 20
+unit = "ms"
+what = "no frame took longer than this while scrolling the Home screen"
+source = "docs/DEVELOPMENT.md, Measurements (RTX 3090, hidden desktop)"
+date = 2026-11-28
+
+[facts.nvdec_cpu_pct]
+value = 2
+unit = "% of one core"
+what = "about how much CPU 720p playback takes with mpv's hardware decoding on NVIDIA (NVDEC, zero-copy through CUDA)"
+source = "docs/DEVELOPMENT.md, mpv"
+date = 2026-11-28
+
+# ---------------------------------------------------------------- behavior (from the source, not measured)
+
+[facts.skip_s]
+value = 10
+unit = "s"
+what = "how far the arrow keys (or J and L) and the skip buttons jump back or forward"
+source = "qml/player/Player.qml at v0.2.4"
+date = 2026-12-02
+
+[facts.volume_boost_max_pct]
+value = 200
+unit = "%"
+what = "highest volume boost in the player, past Windows' maximum (150% or 200%), followed by a limiter so it doesn't clip"
+source = "player/PlayerController.cpp (applySound) and qml/player/PlayerPanels.qml at v0.2.4"
+date = 2026-12-02
+
+[facts.intro_jump_min_s]
+value = 20
+unit = "s"
+what = "shortest jump forward that counts as skipping a series' intro"
+source = "player/IntroLearner.cpp at v0.2.4"
+date = 2026-12-02
+
+[facts.intro_jump_max_s]
+value = 180
+unit = "s"
+what = "longest jump forward that counts as skipping a series' intro"
+source = "player/IntroLearner.cpp at v0.2.4"
+date = 2026-12-02
+
+[facts.intro_learn_window_min]
+value = 10
+unit = "minutes"
+what = "the jump has to start within this many minutes of an episode to count as skipping the intro"
+source = "player/IntroLearner.cpp at v0.2.4"
+date = 2026-12-02
+
+[facts.next_episode_prefetch_min]
+value = 3
+unit = "minutes"
+what = "how long before the end of an episode the player looks up the next one's stream"
+source = "player/PlayerController.cpp (kPrefetchBeforeEndMs = 180,000) at v0.2.4"
+date = 2026-12-02
+
+[facts.autoplay_countdown_s]
+value = 5
+unit = "s"
+what = "countdown on the next-episode card at the end of an episode before it plays by itself"
+source = "qml/player/Player.qml at v0.2.4"
+date = 2026-12-02
+
+[facts.finished_pct]
+value = 92
+unit = "%"
+what = "how far into a video it counts as watched"
+source = "data/Progress.h (Finished = 0.92) at v0.2.4"
+date = 2026-12-02
+
+[facts.auto_pick_wait_s]
+value = 5
+unit = "s"
+what = "with a good stream already found, how long \"Play the best stream right away\" waits for the other addons"
+source = "app/DetailModel.cpp (kAutoSoonMs) at v0.2.4"
+date = 2026-12-02
+
+[facts.auto_pick_max_s]
+value = 12
+unit = "s"
+what = "the longest \"Play the best stream right away\" waits before playing the best stream found so far"
+source = "app/DetailModel.cpp (kAutoLatestMs) at v0.2.4"
+date = 2026-12-02
+
+[facts.torrent_cache_gib]
+value = 12
+unit = "GiB"
+what = "ceiling of the torrent cache; folders untouched for 2 days go first, then the oldest above this size"
+source = "torrent/TorrentEngine.cpp (pruneCache) at v0.2.4"
+date = 2026-12-02
+
+[facts.torrent_cache_idle_days]
+value = 2
+unit = "days"
+what = "a torrent's cached data untouched for this long is removed the next time the engine starts"
+source = "torrent/TorrentEngine.cpp (pruneCache) at v0.2.4"
+date = 2026-12-02
+
+[facts.torrent_warm_s]
+value = 60
+unit = "s"
+what = "resting the mouse on a torrent in the stream list for a quarter of a second starts fetching it; if nobody plays it, it stops after this long (at most 2 at a time)"
+source = "torrent/TorrentEngine.cpp (kWarmMs, kMaxWarm) at v0.2.4"
+date = 2026-12-02
+
+[facts.episode_check_hours]
+value = 3
+unit = "hours"
+what = "how often the app checks the followed series for new episodes while it runs (in the window or the notification area)"
+source = "app/App.cpp (m_episodeCheck) at v0.2.4"
+date = 2026-12-02
+
+[facts.chapter_check_hours]
+value = 6
+unit = "hours"
+what = "how often the reader checks the followed comic series for new chapters"
+source = "app/App.cpp (m_chapterCheck) at v0.2.4"
+date = 2026-12-02
+
+[facts.coming_soon_days]
+value = 45
+unit = "days"
+what = "how far ahead \"Coming soon\" lists episodes"
+source = "episodes/EpisodeCalendar.cpp (kUpcoming) at v0.2.4"
+date = 2026-12-02
+
+[facts.new_episodes_days]
+value = 7
+unit = "days"
+what = "how recent an episode must be to show under \"New episodes\""
+source = "episodes/EpisodeCalendar.cpp (kRecent) at v0.2.4"
+date = 2026-12-02
+
+[facts.follow_watched_days]
+value = 120
+unit = "days"
+what = "a series counts as followed if it is in My list or was watched in this many days"
+source = "episodes/EpisodeCalendar.cpp (kFollowWatched) at v0.2.4"
+date = 2026-12-02
+
+[facts.saga_max_parts]
+value = 40
+unit = "movies"
+what = "largest Wikidata film series shown as a saga without a TMDB key; a shared universe with more films is left out"
+source = "tmdb/Wikidata.cpp (kMaxParts) at v0.2.4"
+date = 2026-12-02
+
+[facts.image_cache_mb]
+value = 400
+unit = "MiB"
+what = "disk cache for posters and artwork"
+source = "app/main.cpp (CachedNetwork) at v0.2.4"
+date = 2026-12-02
+
+[facts.reader_page_cache_gb]
+value = 2
+unit = "GiB"
+what = "disk cache for comic pages fetched from servers; the oldest go first above it"
+source = "comics/ReaderModel.cpp (kCacheLimit) at v0.2.4"
+date = 2026-12-02
+
+[facts.reader_slice_px]
+value = 4096
+unit = "px"
+what = "height of the slices a page is cut into once decoded, so a long webtoon strip is never one texture taller than the GPU takes"
+source = "comics/ComicImages.h (SliceHeight) at v0.2.4"
+date = 2026-12-02
+
+[facts.update_releases_scanned]
+value = 20
+unit = "releases"
+what = "the updater looks for the newest Pierr-<version>.msi among this many most recent releases"
+source = "platform/Updater.cpp (kReleases) at v0.2.4"
+date = 2026-12-02
+
+[facts.mini_player_width_px]
+value = 480
+unit = "px"
+what = "width of the mini player (270 px high): the same window, frameless and always on top, in a corner of the screen"
+source = "qml/Main.qml (toggleMini) at v0.2.4"
+date = 2026-12-02
+
+# ---------------------------------------------------------------- pictures
+# Screenshots of 0.2.4 at the tour's window size (1360 x 860), taken on 2026-12-02 on a hidden Windows desktop, with
+# the tour's own data folder (%APPDATA%\Pierr-tour), not real data. No Stremio account is signed in.
+# - Most come from the release's own `pierr.exe --tour`.
+# - The tour in 0.2.4 doesn't play videos, so the player, streams, Continue, Tears of Steel's page, the person page
+#   and Fight Club's page come from a build of the same 0.2.4 source whose only changes are a longer tour script, a
+#   name on the stream card for that script to click, and a silent player while the tour runs. The app's code is the
+#   release's.
+# - Videos: Tears of Steel and Sintel, the Blender Foundation's open movies (CC BY 3.0), served by a small local
+#   addon named "Open Movies" made only for these pictures (on 127.0.0.1); it is not part of Pierr.
+# - Comics: generated placeholder pages ("Demo Comic", "Demo Manga", "Demo Webtoon") from a local folder and from
+#   a pretend OPDS server on 127.0.0.1 (scripts/fake-opds.py, shown as "Fake library").
+# - Posters, artwork and metadata come from TMDB.
+
+[media.icon]
+file = "icon.svg"
+what = "the app icon (an anchor on a navy gradient), the same as Pierr for Android's"
+
+[media.home]
+file = "home.jpg"
+what = "Home: the featured carousel with the title's logo, the Stremio sign-in card of a new install, and Continue watching (Tears of Steel, Sintel)"
+
+[media.title_movie]
+file = "title-movie.jpg"
+what = "a movie's page (Fight Club): artwork, logo, rating, Watch now, Add to my list, Mark watched, and the cast with their characters"
+
+[media.title_open_movie]
+file = "title-open-movie.jpg"
+what = "Tears of Steel's page, the open movie the player pictures use"
+
+[media.streams]
+file = "streams.jpg"
+what = "the stream panel over Tears of Steel's page: quality filters and the one stream the demo addon returns, with its size and a download button"
+
+[media.title_series]
+file = "title-series.jpg"
+what = "a series' page (Breaking Bad): artwork, logo, seasons, Download season and Mark season watched"
+
+[media.title_episodes]
+file = "title-episodes.jpg"
+what = "the same page scrolled to the episode list, each episode with its picture, length, summary and a watched button"
+
+[media.person]
+file = "person.jpg"
+what = "an actor's page without a TMDB key (the addon's search and Wikidata): Known for and the filmography, newest first"
+
+[media.search]
+file = "search.jpg"
+what = "Search before typing: what is trending"
+
+[media.continue]
+file = "continue.jpg"
+what = "the Continue tab: two movies started, with the minutes left"
+
+[media.player]
+file = "player.jpg"
+what = "the player without its controls, with an English subtitle from the addon"
+
+[media.player_controls]
+file = "player-controls.jpg"
+what = "the player paused, with its controls: the seek bar with what is already loaded, ±10 s, volume, time, TV, subtitles, sound, sleep timer, mini player and full screen"
+
+[media.player_tracks]
+file = "player-tracks.jpg"
+what = "the tracks panel: audio, the online subtitles by language, subtitle sync and the start of Second subtitle"
+
+[media.player_sound]
+file = "player-sound.jpg"
+what = "the sound panel: night mode, clearer dialogue and volume boost"
+
+[media.player_second_subtitle]
+file = "player-second-subtitle.jpg"
+what = "two subtitles at once: Spanish at the top, English at the bottom"
+
+[media.settings]
+file = "settings.jpg"
+what = "Settings: Stremio sign-in (empty), the stream addons (only the demo addon) and the start of Playback with the subtitle style preview"
+
+[media.read]
+file = "read.jpg"
+what = "the Read tab: Continue reading, Following (a series from a catalog server) and the start of the Library"
+
+[media.reader_catalog]
+file = "reader-catalog.jpg"
+what = "a catalog server's list of series (the pretend OPDS server), with search"
+
+[media.reader_strip]
+file = "reader-strip.jpg"
+what = "the reader in long-strip mode (a webtoon), with the reading modes at the top and the page bar below"
+
+[media.reader_two_pages]
+file = "reader-two-pages.jpg"
+what = "the reader in two-page mode on a page that is already a spread, shown alone"
+
+[media.spanish_home]
+file = "spanish-home.jpg"
+what = "Home with the interface and the metadata in Spanish"
+
+[media.spanish_settings]
+file = "spanish-settings.jpg"
+what = "Settings with the interface in Spanish"

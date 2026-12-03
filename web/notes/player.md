@@ -1,0 +1,97 @@
+---
+title: The player
+status: stable
+updated: 2026-12-02
+---
+
+Pictures: `player.jpg`, `player-controls.jpg`, `player-tracks.jpg`, `player-sound.jpg`,
+`player-second-subtitle.jpg`, `settings.jpg` (subtitle style).
+
+## mpv inside the window
+
+- The video is **libmpv** (mpv's library), drawn through mpv's render API into an OpenGL texture that is part of
+  the Qt Quick scene (`MpvItem`, a `QQuickFramebufferObject`). The controls are QML drawn in the same scene, not a
+  second window over the video.
+- So resizing, maximizing and full screen redraw the video in the same frame as the controls, with no flash:
+  `fullscreen_frame_ms_min`–`fullscreen_frame_ms_max` ms to the first frame at the new size.
+- **Formats:** whatever mpv plays (MKV, MP4, WebM, MOV, AVI, TS, HLS…), from a direct link, a downloaded file or
+  the local torrent stream. Audio formats included (DTS, TrueHD…): FFmpeg is inside libmpv.
+- **Hardware decoding:** `hwdec=auto-safe`. On NVIDIA that is NVDEC, zero-copy through CUDA: about
+  `nvdec_cpu_pct`% of one core for 720p.
+- Addon request headers (`proxyHeaders`) are sent with the stream when an addon asks for them.
+- libmpv (`libmpv_mib` MiB) is delay-loaded: it is read from disk when the player first opens, not at startup.
+
+## Mouse and keyboard
+
+- A click pauses or plays; a double click toggles full screen. Moving the mouse shows the controls; they hide
+  after a few seconds while playing.
+- **Keys:** Space or K play/pause; ← → (or J, L) `skip_s` s back or forward; ↑ ↓ volume; M mute; F or F11 full
+  screen; P mini player; N next episode; S skip the intro when offered; Esc closes the open panel, then leaves the
+  mini player or full screen, then closes the player.
+- **Media keys and Windows' media controls:** the keyboard's and headphones' play/pause keys work, and Windows'
+  media flyout shows the title and poster with its buttons (WinRT's SystemMediaTransportControls for the window).
+
+## Tracks, subtitles and speed
+
+A side panel (it doesn't cover the whole picture) for audio, subtitles and speed:
+
+- **Subtitles from the file and online:** online ones come from the subtitle addons on the account
+  (OpenSubtitles v3 is added by default), listed by language and numbered ("English 1", "English 2"…) when a
+  language has several.
+- **Automatic:** with a preferred subtitle language set, the first online subtitle in it turns on by itself
+  unless the file has that language or the user already picked something.
+- **Remembered per title:** the audio language and the exact subtitle chosen are kept for that movie or series;
+  the next episode uses the same choice when it has it.
+- **Sync:** −0.5 s, −0.1 s, +0.1 s and +0.5 s, kept for that video.
+- **Size and style** (Settings → Playback, with a live preview): Small to Huge; white, yellow or light blue; an
+  outline, a shadow or a dark box; normal, bold or serif; low, normal or higher on screen.
+- **From a file:** dropping a subtitle file (SRT, ASS/SSA, VTT, SUB, SUP/IDX) on the window adds it to what is
+  playing.
+- **Speed:** 0.75×, normal, 1.25×, 1.5× and 2×.
+
+## Second subtitle
+
+A second subtitle, in another language, shown at the top of the picture: for learning a language, or for
+watching with someone who reads another one. It comes from the subtitle addons and uses mpv's own secondary
+subtitle track, so it follows the same sync.
+
+## Sound
+
+In the sound panel, kept for every video, as FFmpeg audio filters inside mpv:
+
+- **Night mode:** a compressor brings loud scenes down and quiet ones up.
+- **Clearer dialogue:** an equalizer lifts the voice range (around 2.5 kHz) and lowers the rumble around 150 Hz.
+- **Volume boost:** 150% or 200% (`volume_boost_max_pct`), louder than Windows' maximum.
+- A limiter at the end of the chain keeps a boosted or compressed sound from clipping.
+
+## Skip intro
+
+Learned from the user: a jump forward of `intro_jump_min_s` s to `intro_jump_max_s` s in the first
+`intro_learn_window_min` minutes of an episode is taken as skipping the intro. From then on the series' episodes
+offer **Skip intro · 1:25** around the time it usually starts, and jump that same length. Nothing is looked up
+anywhere: no intro database, no audio analysis.
+
+## Next episode
+
+- About `next_episode_prefetch_min` minutes before the end of an episode, the player looks up the next one's
+  stream, preferring the same release (Stremio's `bingeGroup`), then the same addon and quality, then the same
+  addon. If it is a torrent, the engine starts fetching it then, so the next episode begins at once.
+- At the end a card with the next episode appears with a `autoplay_countdown_s`-second countdown.
+  "Autoplay next episode" can be turned off in Settings.
+
+## Sleep timer
+
+15, 30 or 45 minutes, 1 hour, 1 h 30, or at the end of the episode or movie. It fades the volume out, then
+pauses.
+
+## Mini player
+
+`P` or its button turns the same window into a frameless, always-on-top `mini_player_width_px`×270 window in a
+corner of the screen; the same key brings back the window as it was (size, position, maximized). It is the
+Windows counterpart of Android's picture-in-picture.
+
+## Resume
+
+Progress is saved while playing and when the player closes; a video counts as watched at `finished_pct`%.
+Resuming from Continue goes back into the player with the same stream and position. With a Stremio account the
+progress also goes to the account.

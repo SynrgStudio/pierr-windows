@@ -1,0 +1,70 @@
+---
+title: What Pierr for Windows is
+status: stable
+updated: 2026-12-02
+---
+
+Pierr for Windows is a native Windows app for movies and TV shows that works with a Stremio account, plus a
+reader for comics and webtoons. It is the Windows version of Pierr for Android (`android.md`): the same features,
+the same interface texts and the same kind of data. It is an independent project. Version and date are in
+`facts.toml` (`[project]`); 0.2.4 is the first public release.
+
+Pictures: `home.jpg`, `title-movie.jpg`, `title-series.jpg`, `person.jpg`, `search.jpg`, `continue.jpg`,
+`settings.jpg`.
+
+## What it does
+
+- **Browse:** Home with a featured carousel (each title's logo over its artwork) and rows of trending, popular,
+  new and genre titles; title pages with seasons, episodes, cast, the saga a movie belongs to and similar titles;
+  a page for every actor and director; search. With a TMDB key, also where a title streams legally (TMDB's data,
+  from JustWatch).
+- **Metadata with nothing to set up:** TMDB through its keyless Stremio addon, plus Wikidata for filmographies
+  and sagas. A personal TMDB key is optional.
+- **Your Stremio account:** sign in with its email and password (Pierr keeps the session key, not the password)
+  and your addons, Continue watching, library ("My list") and watched episodes come along. Changes go back to the
+  account, so Stremio and the phone see them too.
+- **Streams:** every addon on the account is asked at once; each one's streams appear as soon as it answers,
+  sorted and filterable by quality (`streams-and-torrents.md`). Direct links and torrents both play inside the
+  app; torrents through rqbit, built in.
+- **Its own player (mpv):** audio and subtitle tracks (from the file or from subtitle addons), subtitle sync and
+  style, a second subtitle, night mode, clearer dialogue and volume boost, "Skip intro" learned from you, speed,
+  a sleep timer, the next episode with a countdown, a mini player that stays on top, keyboard shortcuts, and
+  Windows' media keys and media controls (`player.md`).
+- **Drop on the window** a video, a `.torrent` file or a magnet link to play it, a subtitle file to add it to
+  what is playing, or a comic to read it.
+- **Play on a TV:** Chromecasts (Google TV too) and DLNA TVs on the same network (`cast.md`).
+- **Continue tab:** what you're halfway through, new episodes of the series you follow and what's coming soon. A
+  Windows notification when a followed series gets a new episode.
+- **Downloads** to watch offline: one episode or movie, a whole season, or smart downloads that keep the next
+  episode ready; into a folder you choose.
+- **Automatic choices,** if you want them: "Play the best stream right away" plays the best stream within your
+  limits without showing the list.
+- **Yours:** stats of what you watch, and a backup file (progress, lists, settings and addons, without the
+  Stremio sign-in or the TMDB key) to keep or to move to another computer or to the phone.
+- **Reader** for comics and webtoons: CBZ, CBR, CB7 and CBT files and folders of images, and OPDS catalog
+  servers the user adds (`reader.md`).
+- **In the notification area:** closing the window can leave Pierr running there, so downloads and alerts go on;
+  it can start with Windows.
+- **Updates from inside the app,** checked against the SHA-256 GitHub publishes (`install-and-updates.md`).
+- **English, Spanish and Brazilian Portuguese** (`languages` in `facts.toml`), chosen in Settings or following
+  Windows.
+
+## What it doesn't do
+
+- It doesn't host, index or provide any content, and it comes with no stream addons
+  (`bundled_stream_addons`). It shows what the addons the user configured return, the same way Stremio does.
+  Without addons it still browses everything (the metadata comes from TMDB), but there is nothing to play.
+- The reader brings no sources either (`bundled_reader_sources`): it reads the user's own files and the servers
+  the user adds.
+- No accounts or servers of its own: the Stremio account is the only sign-in, and it is optional.
+- It is a 64-bit (x64) Windows build only: no 32-bit Windows, no native ARM build, no macOS or Linux.
+
+## Who it's for
+
+People who use Stremio, or Pierr on their phone, and want a fast, native app on a Windows computer: a big
+window, mouse and keyboard, a player that starts quickly, and the same library and progress as everywhere else.
+
+## Status
+
+0.2.4 is the first public release: an unsigned MSI on GitHub Releases, published in the Android repository's
+releases (`[project].releases`) and never marked "latest". It is not on the Microsoft Store or any other store.

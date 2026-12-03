@@ -56,6 +56,8 @@ the same data.
 - **The Windows and Android apps have the same features.** A feature added to one is added to the
   other (`SynrgStudio/pierr-android`, checked out next to this repo as `harbor-android`), in the way that suits each platform (the mini player here is
   picture-in-picture there; dropping a file here is "Open with" there).
+- **`web/` is the project page's corpus** (facts, notes, pictures, `rules.md`): everything in it can be
+  published. Update it, and its `CHANGELOG.md`, with each release.
 - Code, comments and docs in English.
 - Interface text comes only from `strings/`. `S.t(name)` and `S.p(name, count)` in QML;
   `Strings::get` in C++.
