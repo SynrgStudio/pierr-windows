@@ -361,6 +361,49 @@ Item {
         onClicked: controller.skipIntro()
     }
 
+    // A torrent loading with nobody sharing it: another source, or keep waiting. It goes away by
+    // itself when a peer shows up.
+    Rectangle {
+        objectName: "noPeersCard"
+        visible: !!root.status.noPeers && root.status.error === "" && !root.mini && !root.tv
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 150 }
+        width: Math.min(460, parent.width - 48)
+        height: noPeersColumn.implicitHeight + 40
+        radius: 20
+        color: "#E6101318"
+        // Takes the click, so the video behind doesn't pause.
+        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+        Column {
+            id: noPeersColumn
+            anchors.centerIn: parent
+            width: parent.width - 40
+            spacing: 6
+            Label { width: parent.width; text: S.t("player_no_peers_title"); style: Theme.titleMedium; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap }
+            Label {
+                width: parent.width
+                text: S.p("player_no_peers_body", root.status.noPeersSeconds, [root.status.noPeersSeconds])
+                style: Theme.bodyMedium
+                color: Theme.textDim
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+            }
+            Item { width: 1; height: 10 }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 10
+                PillButton { text: S.t("player_keep_waiting"); icon: "close"; onClicked: controller.keepWaiting() }
+                // Asking the addons again needs the title's IMDb id.
+                PillButton {
+                    visible: !!root.status.request && !!root.status.request.imdbId
+                    text: S.t("player_try_other_stream")
+                    icon: "refresh"
+                    primary: true
+                    onClicked: controller.tryAnotherStream()
+                }
+            }
+        }
+    }
+
     // The end of an episode: the next one, with a countdown when it's ready.
     Rectangle {
         id: nextCard

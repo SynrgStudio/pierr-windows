@@ -66,6 +66,11 @@
         <item quantity="one">%1$d seed</item>
         <item quantity="other">%1$d seeds</item>
     </plurals>
+    <!-- The addon's seed count when it indexed the torrent, then the trackers' count now: "20 → 0 seeds". -->
+    <plurals name="streams_seeds_live">
+        <item quantity="one">%1$d → %2$d seed</item>
+        <item quantity="other">%1$d → %2$d seeds</item>
+    </plurals>
     <string name="streams_torrent_no_engine">torrent: engine missing</string>
     <string name="streams_download">Download</string>
     <!-- Name for a stream whose addon gave no title. -->

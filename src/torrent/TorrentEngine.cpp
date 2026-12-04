@@ -22,22 +22,22 @@
 #include <QCoro/QCoroNetworkReply>
 
 namespace {
-/** Most Torrentio results carry no trackers; like Stremio, add well-known public ones. */
+/**
+ * Most Torrentio results carry no trackers; like Stremio, add well-known public ones. This is the
+ * fallback: TrackerList keeps an up-to-date list once it could fetch one.
+ */
 const QStringList kDefaultTrackers = {
     "udp://tracker.opentrackr.org:1337/announce",
     "udp://open.demonii.com:1337/announce",
     "udp://open.stealth.si:80/announce",
     "udp://tracker.torrent.eu.org:451/announce",
-    "udp://exodus.desync.com:6969/announce",
     "udp://explodie.org:6969/announce",
     "udp://tracker.dler.org:6969/announce",
     "udp://tracker.qu.ax:6969/announce",
     "udp://tracker.theoks.net:6969/announce",
     "udp://open.tracker.cl:1337/announce",
     "udp://tracker-udp.gbitt.info:80/announce",
-    "udp://opentracker.io:6969/announce",
     "http://tracker.opentrackr.org:1337/announce",
-    "https://tracker.tamersunion.org:443/announce",
 };
 const QSet<QString> kVideoExt = {"mkv", "mp4", "avi", "m4v", "webm", "mov", "ts", "m2ts", "wmv", "flv", "mpg", "mpeg"};
 /** How long a warmed-up torrent runs if nobody plays it. */
@@ -68,6 +68,8 @@ TorrentEngine::TorrentEngine(QObject *parent)
     , m_outputDir(Paths::cache() + "/torrents")
     , m_stateDir(Paths::data() + "/torrent-state")
     , m_metadataDir(Paths::data() + "/torrent-state/metadata")
+    , m_trackers(m_stateDir + "/trackers.txt", kDefaultTrackers,
+                 [](QUrl url) -> QCoro::Task<QByteArray> { co_return co_await Http::instance().get(url, {}, 10'000); })
 {
 }
 
@@ -107,6 +109,7 @@ QCoro::Task<int> TorrentEngine::ensureStarted()
         throw HttpError(0, Strings::get("torrent_engine_not_started", {why}));
     }
     m_port = port;
+    Async::launch([this]() -> QCoro::Task<void> { co_await m_trackers.refresh(); });
     // Ready to play means connected, not just answering: a magnet added before the DHT has any
     // nodes can wait for peers that never come (a play right after Pierr opens, like a handoff).
     const qint64 waitFrom = QDateTime::currentMSecsSinceEpoch();
@@ -260,7 +263,7 @@ QCoro::Task<TorrentStream> TorrentEngine::add(SavedStream stream)
     const QString hash = stream.infoHash.toLower();
     co_await ensureStarted();
     QString magnet = "magnet:?xt=urn:btih:" + hash;
-    QStringList trackers = stream.trackers + kDefaultTrackers;
+    QStringList trackers = stream.trackers + m_trackers.current();
     trackers.removeDuplicates();
     for (const QString &t : trackers.mid(0, 40)) magnet += "&tr=" + QString::fromLatin1(QUrl::toPercentEncoding(t));
     QString query = "overwrite=true";

@@ -7,6 +7,7 @@
 #include "Http.h"
 #include "Json.h"
 #include "Metadata.h"
+#include "StreamFallback.h"
 #include "Strings.h"
 #include "TorrentEngine.h"
 
@@ -20,6 +21,8 @@ namespace {
 constexpr int kAutoSoonMs = 5'000;
 /** And never longer than this. */
 constexpr int kAutoLatestMs = 12'000;
+/** Once every addon answered, how long the automatic choice waits for the trackers' live counts. */
+constexpr int kScrapeWaitMs = 4'000;
 
 template<class T> T fromMap(const QVariantMap &map) { return Json::fromObject<T>(QJsonObject::fromVariantMap(map)); }
 }
@@ -442,22 +445,55 @@ void DetailModel::openStreamsFor(const StreamTarget &target, bool automatic)
         QTimer::singleShot(kAutoSoonMs, this, [self, cancelled, target, opened] { if (self && !*cancelled) self->autoPick(target, opened, false); });
         QTimer::singleShot(kAutoLatestMs, this, [self, cancelled, target, opened] { if (self && !*cancelled) self->autoPick(target, opened, true); });
     }
-    app.addons().streams(Media::stremio(m_type), stremioId, [self, target, opened](const AddonStreams &update) {
+    app.addons().streams(Media::stremio(m_type), stremioId, [self, target, opened, cancelled](const AddonStreams &update) {
         if (!self || !self->m_streams || !(self->m_streams->target == target)) return;
         auto &groups = self->m_streams->groups;
         auto it = std::find_if(groups.begin(), groups.end(), [&](const AddonStreams &g) { return g.addon.transportUrl == update.addon.transportUrl; });
         if (it != groups.end()) *it = update;
         else groups.append(update);
         Q_EMIT self->streamsChanged();
+        self->scrapeLiveSeeds(update, target, opened, cancelled);
         self->autoPick(target, opened, false);
     }, [self, target, opened, cancelled] {
         if (!self || *cancelled) return;
-        self->autoPick(target, opened, true);
-        if (self->m_streams && self->m_streams->groups.isEmpty()) {
-            self->m_streams->error = Strings::get("streams_error_no_addons");
+        Async::launch([self, target, opened, cancelled]() -> QCoro::Task<void> {
+            // The live counts take about a second: the automatic choice waits for them, briefly.
+            const qint64 until = QDateTime::currentMSecsSinceEpoch() + kScrapeWaitMs;
+            while (self && !*cancelled && self->m_streams && self->m_streams->scrapesInFlight > 0 && QDateTime::currentMSecsSinceEpoch() < until)
+                co_await Async::sleep(100);
+            if (!self || *cancelled) co_return;
+            self->autoPick(target, opened, true);
+            if (self->m_streams && self->m_streams->groups.isEmpty()) {
+                self->m_streams->error = Strings::get("streams_error_no_addons");
+                Q_EMIT self->streamsChanged();
+            }
+        });
+    }, cancelled);
+}
+
+void DetailModel::scrapeLiveSeeds(const AddonStreams &update, const StreamTarget &target, qint64 opened, std::shared_ptr<bool> cancelled)
+{
+    if (update.state != AddonStreams::State::Loaded || !m_streams || !App::instance().torrents()->available()) return;
+    QStringList hashes;
+    for (const StreamOption &o : update.streams) {
+        const QString hash = o.saved.infoHash;
+        if (hash.isEmpty() || m_streams->scraped.contains(hash)) continue;
+        m_streams->scraped.insert(hash);
+        hashes.append(hash);
+    }
+    if (hashes.isEmpty()) return;
+    ++m_streams->scrapesInFlight;
+    QPointer<DetailModel> self(this);
+    Async::launch([self, hashes, target, opened, cancelled]() -> QCoro::Task<void> {
+        const QHash<QString, Swarm> swarms = co_await Async::orDefault(App::instance().trackers().scrape(hashes));
+        if (!self || *cancelled || !self->m_streams || !(self->m_streams->target == target)) co_return;
+        --self->m_streams->scrapesInFlight;
+        if (!swarms.isEmpty()) {
+            self->m_streams->swarms.insert(swarms);
             Q_EMIT self->streamsChanged();
         }
-    }, cancelled);
+        self->autoPick(target, opened, false);
+    });
 }
 
 void DetailModel::autoPick(const StreamTarget &target, qint64 opened, bool force)
@@ -465,9 +501,12 @@ void DetailModel::autoPick(const StreamTarget &target, qint64 opened, bool force
     if (!m_streams || !m_streams->automatic || !(m_streams->target == target)) return;
     const auto &groups = m_streams->groups;
     const bool done = !groups.isEmpty() && std::none_of(groups.begin(), groups.end(), [](const AddonStreams &g) { return g.state == AddonStreams::State::Loading; });
+    // A torrent's seeds as they are now, once the trackers answered: wait for them unless forced.
+    if (!force && m_streams->scrapesInFlight > 0) return;
     QList<StreamOption> options;
     for (const AddonStreams &g : groups)
         if (g.state == AddonStreams::State::Loaded) options += g.streams;
+    options = StreamFallback::withLiveSeeds(options, m_streams->swarms);
     App &app = App::instance();
     const auto previous = m_type == Media::Type::Tv ? lastStreamOfTitle() : std::nullopt;
     const auto best = StreamRules::pick(options, app.settings()->current(), app.torrents()->available(), previous);
@@ -599,11 +638,15 @@ QVariant DetailModel::streamsQml() const
         const char *state = g.state == AddonStreams::State::Loading ? "loading" : g.state == AddonStreams::State::Loaded ? "loaded" : "failed";
         groups.append(QVariantMap{{"addon", Json::toMap(g.addon)}, {"state", state}, {"streams", Json::toList(g.streams)}, {"message", g.message}});
     }
+    QVariantMap swarms;
+    for (auto it = m_streams->swarms.begin(); it != m_streams->swarms.end(); ++it)
+        swarms.insert(it.key(), QVariantMap{{"seeders", it->seeders}, {"leechers", it->leechers}});
     return QVariantMap{
         {"target", m_streams->target.toMap()},
         {"groups", groups},
         {"resume", m_streams->resume ? QVariant(Json::toMap(*m_streams->resume)) : QVariant()},
         {"error", m_streams->error},
         {"auto", m_streams->automatic},
+        {"swarms", swarms},
     };
 }

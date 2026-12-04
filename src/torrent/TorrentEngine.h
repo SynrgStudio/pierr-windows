@@ -3,6 +3,7 @@
 #include "Async.h"
 #include "PieceRanges.h"
 #include "Progress.h"
+#include "TrackerList.h"
 
 #include <QHash>
 #include <QJsonObject>
@@ -96,6 +97,8 @@ private:
     QString m_outputDir;
     QString m_stateDir;
     QString m_metadataDir;
+    /** The public trackers added to every magnet: fetched from ngosang/trackerslist, or the built-in ones. */
+    TrackerList m_trackers;
     QProcess *m_process = nullptr;
     int m_port = -1;
     QString m_error;

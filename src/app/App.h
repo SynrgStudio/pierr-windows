@@ -8,6 +8,7 @@
 #include "Reading.h"
 #include "StremioSync.h"
 #include "TorrentEngine.h"
+#include "TrackerScrape.h"
 #include "Settings.h"
 #include "SuwayomiEngine.h"
 #include "Tracking.h"
@@ -70,6 +71,8 @@ public:
     StremioSync *sync() const { return m_sync; }
     WatchedMarks &marks() { return *m_marks; }
     TorrentEngine *torrents() const { return m_torrents; }
+    /** Live seed counts from public trackers. */
+    TrackerScrape &trackers() { return *m_trackers; }
     ReadingRepository *reading() const { return m_reading; }
     ComicLibrary *comics() const { return m_comics; }
     SuwayomiEngine *suwayomi() const { return m_suwayomi; }
@@ -145,6 +148,7 @@ private:
     StremioSync *m_sync;
     std::unique_ptr<WatchedMarks> m_marks;
     TorrentEngine *m_torrents;
+    std::unique_ptr<TrackerScrape> m_trackers;
     Downloads *m_downloads;
     std::unique_ptr<AutoDownloads> m_autoDownloads;
     EpisodeCalendar *m_episodes;

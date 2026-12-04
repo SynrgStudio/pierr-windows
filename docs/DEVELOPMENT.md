@@ -50,6 +50,14 @@ the same data.
     can hang without peers: a handoff right after opening Pierr did, twice, while the same add a
     few seconds later took 2 s.
   - Adds from a magnet wait 30 s and retry, three times. An abandoned add holds nothing up in rqbit.
+- Trackers added to every magnet (`torrent/TrackerList`): ngosang/trackerslist's "best" list
+  (GitHub, then two mirrors), fetched when rqbit starts and kept 3 days in
+  `torrent-state/trackers.txt`; until then, or if it can't be read, `kDefaultTrackers`.
+- Live seed counts (`torrent/TrackerScrape`): a UDP scrape (BEP 15) of four public trackers, up to
+  70 torrents per request, about 0.5 s. The sources list shows "20 → 0 seeds" (the addon's count,
+  then now); the automatic pick and the player's "Try another stream" (`stremio/StreamFallback`,
+  offered after 20 s loading without a peer) use the live one. Trackers only count peers that
+  announce to them, and an add of a dead torrent can show up as 1 seed for a while.
 - `PIERR_SILENT=1` plays without sound (mpv `ao=null`) outside `--bench`, for test runs that play on
   the hidden desktop with `PIERR_DATA` set to a throwaway folder.
 - `pierr.log` in the data folder has Qt's warnings and QML errors, rqbit's warnings and how long each torrent took to add: the app has no console. The run before is in `pierr.previous.log`.
@@ -65,6 +73,8 @@ the same data.
   - Screenshots stall the UI while they encode: never take one inside a frame-time measurement.
 - **Nothing listens on the network in tests.** Use `PIERR_LAN_HOST=127.0.0.1` and the fake TV
   (below). A program listening on the LAN makes Windows Firewall ask the user.
+  - `torrent/TrackerScrape` asks a tracker at a loopback address from a socket bound to loopback,
+    so `TrackerScrapeTest`'s fake UDP trackers (127.0.0.1) keep the scrape tests off the network.
 - **The Windows and Android apps have the same features.** A feature added to one is added to the
   other (`SynrgStudio/pierr-android`, checked out next to this repo as `harbor-android`), in the way that suits each platform (the mini player here is
   picture-in-picture there; dropping a file here is "Open with" there).
@@ -173,6 +183,9 @@ A task starts when it is called. The rules:
 - `hwdec=auto-safe` gives NVDEC on NVIDIA: zero-copy through CUDA, ~2 % of one core for 720p.
 - CUDA's interop reserves ~290 MB of private bytes, but only ~65 MB more working set than
   `d3d11va-copy`.
+- Resuming after a pause of 5 minutes or more runs `ao-reload` (`MpvItem::resumed`). After hours
+  paused the video went on without sound, for minutes or until the player was reopened (Stremio
+  and Harbor did it too). mpv's warnings from the audio output go to `pierr.log`.
 
 ### Images and HTTP
 

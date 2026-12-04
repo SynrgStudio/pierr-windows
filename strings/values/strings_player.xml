@@ -30,6 +30,15 @@
     <string name="player_play_anyway">Play anyway</string>
     <string name="player_error_title">Couldn't play this</string>
     <string name="player_other_stream">Another stream</string>
+    <string name="player_no_peers_title">Nobody seems to be sharing this</string>
+    <plurals name="player_no_peers_body">
+        <item quantity="one">Not a single peer in %1$d second. Another stream may start right away.</item>
+        <item quantity="other">Not a single peer in %1$d seconds. Another stream may start right away.</item>
+    </plurals>
+    <string name="player_try_other_stream">Try another stream</string>
+    <string name="player_keep_waiting">Keep waiting</string>
+    <string name="player_finding_other_stream">Looking for another stream…</string>
+    <string name="player_error_no_other_stream">No other stream has people sharing it right now.</string>
     <!-- Episode line under the title: season and episode number, e.g. "S1 · E2". -->
     <string name="player_episode_label">S%1$d · E%2$d</string>
     <!-- Same, followed by the episode title. -->

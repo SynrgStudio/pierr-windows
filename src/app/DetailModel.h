@@ -4,6 +4,7 @@
 #include "Models.h"
 #include "PlaybackRequest.h"
 #include "StremioSync.h"
+#include "TrackerScrape.h"
 
 #include <QObject>
 #include <QQmlParserStatus>
@@ -61,7 +62,8 @@ class DetailModel : public QObject, public QQmlParserStatus
     Q_PROPERTY(QVariantMap downloads READ downloadsQml NOTIFY downloadsChanged)
     Q_PROPERTY(bool seasonBusy READ seasonBusy NOTIFY seasonBusyChanged)
     Q_PROPERTY(bool torrentsReady READ torrentsReady CONSTANT)
-    /** The sources list, or null: {target, groups: [{addon, state, streams, message}], resume, error, auto}. */
+    /** The sources list, or null: {target, groups: [{addon, state, streams, message}], resume, error, auto,
+     *  swarms: {infoHash: {seeders, leechers}} (live counts from the trackers, as they come in)}. */
     Q_PROPERTY(QVariant streams READ streamsQml NOTIFY streamsChanged)
 
 public:
@@ -131,6 +133,11 @@ private:
         std::optional<ProgressEntry> resume;
         QString error;
         bool automatic = false;
+        /** Live seed counts from the trackers, by info hash, as they come in. */
+        QHash<QString, Swarm> swarms;
+        /** Torrents of this list whose live counts were asked for, and the requests still out. */
+        QSet<QString> scraped;
+        int scrapesInFlight = 0;
     };
 
     QMap<QString, ProgressEntry> progressMap() const;
@@ -141,6 +148,8 @@ private:
     void play(const PlaybackRequest &request);
     void openStreamsFor(const StreamTarget &target, bool automatic);
     void autoPick(const StreamTarget &target, qint64 opened, bool force);
+    /** Asks the trackers how many seed the torrents [update] brought, right now. */
+    void scrapeLiveSeeds(const AddonStreams &update, const StreamTarget &target, qint64 opened, std::shared_ptr<bool> cancelled);
     std::optional<SavedStream> lastStreamOfTitle() const;
     MarkTitle markTitle() const;
     void loadRemoteWatched(Details details);

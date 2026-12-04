@@ -61,6 +61,11 @@
         <item quantity="many">%1$d seeds</item>
         <item quantity="other">%1$d seeds</item>
     </plurals>
+    <plurals name="streams_seeds_live">
+        <item quantity="one">%1$d → %2$d seed</item>
+        <item quantity="many">%1$d → %2$d seeds</item>
+        <item quantity="other">%1$d → %2$d seeds</item>
+    </plurals>
     <string name="streams_torrent_no_engine">torrent: falta o motor</string>
     <string name="streams_download">Baixar</string>
     <string name="streams_fallback_title">Fonte %1$d</string>

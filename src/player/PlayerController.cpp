@@ -6,6 +6,7 @@
 #include "Http.h"
 #include "Json.h"
 #include "Metadata.h"
+#include "StreamFallback.h"
 #include "Strings.h"
 #include "StremioSync.h"
 #include "WatchLog.h"
@@ -23,6 +24,10 @@
 namespace {
 /** The next episode is looked up (and its torrent started) this long before the end. */
 constexpr qint64 kPrefetchBeforeEndMs = 180'000;
+/** A torrent that loads this long without a single peer gets "Try another stream". */
+constexpr qint64 kNoPeersMs = 20'000;
+/** How long "Try another stream" waits for the addons. */
+constexpr int kOtherStreamMs = 20'000;
 
 QString seconds(qint64 ms) { return QString::number(ms / 1000.0, 'f', 3); }
 
@@ -101,6 +106,14 @@ void PlayerController::begin(PlaybackRequest request)
         m_cast.stop();
     }
     m_currentUrl.clear();
+    m_watchPeers = request.stream.url.isEmpty() && !request.stream.infoHash.isEmpty();
+    m_noPeersSince = QDateTime::currentMSecsSinceEpoch();
+    m_noPeersHidden = false;
+    // Another video: the sources tried for the last one don't count against this one.
+    if (m_triedFor != request.progressKey()) {
+        m_tried.clear();
+        m_triedFor = request.progressKey();
+    }
     if (!m_mpv) {
         m_pending = request;
         m_status = Status{};
@@ -228,8 +241,9 @@ void PlayerController::poll()
         m_status.ended = ended;
         changed();
     }
-    // Once a second while a torrent plays: its peers and speed (shown while it loads).
-    if (m_tick % 4 == 0 && m_torrentId >= 0) {
+    // Once a second while a torrent plays: its peers and speed (shown while it loads). Not while
+    // another source is being looked for: that one is being left.
+    if (m_tick % 4 == 0 && m_torrentId >= 0 && !m_switching) {
         QPointer<PlayerController> self(this);
         const int id = m_torrentId, file = m_torrentFile;
         Async::launch([self, id, file]() -> QCoro::Task<void> {
@@ -241,6 +255,7 @@ void PlayerController::poll()
             if (self && self->m_torrentId == id) self->m_torrentHave = have;
         });
     }
+    if (m_tick % 4 == 0) watchPeers();
     if (++m_tick % 20 == 0) {
         // Every 5 s.
         const auto &r = m_status.request;
@@ -381,6 +396,89 @@ void PlayerController::retry()
     PlaybackRequest r = *m_status.request;
     if (m_playback.positionMs > 0) r.startPositionMs = m_playback.positionMs;
     begin(r);
+}
+
+// --- Nobody sharing it ------------------------------------------------------------------------
+
+/**
+ * Shows "nobody is sharing this" once a torrent has been loading for kNoPeersMs without a single
+ * peer (from a magnet, it can't even get the file list then), and hides it when one shows up.
+ */
+void PlayerController::watchPeers()
+{
+    if (!m_watchPeers) return;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    const bool loading = !m_status.preparing.isEmpty() || m_playback.buffering;
+    const bool waiting = loading && m_status.error.isEmpty() && !m_castingHere && (!m_status.torrent || m_status.torrent->peers == 0);
+    if (!waiting) m_noPeersSince = now;
+    const bool show = waiting && !m_noPeersHidden && !m_switching && now - m_noPeersSince >= kNoPeersMs;
+    if (show == m_status.noPeers) return;
+    m_status.noPeers = show;
+    changed();
+}
+
+void PlayerController::keepWaiting()
+{
+    m_noPeersHidden = true;
+    m_status.noPeers = false;
+    changed();
+}
+
+void PlayerController::tryAnotherStream()
+{
+    if (!m_status.request || m_switching) return;
+    const PlaybackRequest request = *m_status.request;
+    m_switching = true;
+    m_noPeersHidden = true;
+    const QString id = StreamFallback::identity(request.stream);
+    if (!id.isEmpty()) m_tried.insert(id);
+    const qint64 position = m_playback.positionMs > 0 ? m_playback.positionMs : request.startPositionMs;
+    // The source being left stops reporting: its load can't clear "Looking for another stream…".
+    ++m_generation;
+    m_status.noPeers = false;
+    m_status.torrent.reset();
+    m_status.preparing = Strings::get("player_finding_other_stream");
+    changed();
+    QPointer<PlayerController> self(this);
+    Async::launch([self, request, position, tried = m_tried]() -> QCoro::Task<void> {
+        std::optional<StreamOption> other;
+        try {
+            other = co_await findOtherStream(request, tried);
+        } catch (...) {
+        }
+        if (!self) co_return;
+        self->m_switching = false;
+        // Something else started meanwhile (the next episode, another source from the list).
+        const auto &current = self->m_status.request;
+        if (!current || current->progressKey() != request.progressKey() || !(current->stream == request.stream)) co_return;
+        if (!other) {
+            self->m_status.preparing.clear();
+            self->m_status.error = Strings::get("player_error_no_other_stream");
+            self->changed();
+            co_return;
+        }
+        PlaybackRequest next = request;
+        next.stream = other->saved;
+        next.startPositionMs = position;
+        self->begin(next);
+    });
+}
+
+QCoro::Task<std::optional<StreamOption>> PlayerController::findOtherStream(PlaybackRequest request, QSet<QString> tried)
+{
+    const QString id = request.stremioId();
+    if (id.isEmpty()) co_return std::nullopt;
+    App &app = App::instance();
+    const QList<StreamOption> found = co_await askAddons(request.stremioType(), id, kOtherStreamMs);
+    const bool torrents = app.torrents()->available();
+    QHash<QString, Swarm> swarms;
+    if (torrents) {
+        QStringList hashes;
+        for (const StreamOption &o : found)
+            if (!o.saved.infoHash.isEmpty()) hashes.append(o.saved.infoHash);
+        swarms = co_await Async::orDefault(app.trackers().scrape(hashes));
+    }
+    co_return StreamFallback::next(StreamFallback::withLiveSeeds(found, swarms), request.stream, tried, torrents);
 }
 
 // --- Audio and subtitles ---------------------------------------------------------------------
@@ -910,19 +1008,11 @@ QCoro::Task<std::optional<PlaybackRequest>> PlayerController::findNext(PlaybackR
     }
     if (!next || !next->released()) co_return std::nullopt;
 
-    struct Gather { QList<StreamOption> found; bool done = false; };
-    auto gather = std::make_shared<Gather>();
-    auto cancelled = std::make_shared<bool>(false);
-    app.addons().streams("series", QStringLiteral("%1:%2:%3").arg(request.imdbId).arg(next->season).arg(next->number),
-        [gather](const AddonStreams &s) { if (s.state == AddonStreams::State::Loaded) gather->found += s.streams; },
-        [gather] { gather->done = true; }, cancelled);
-    const qint64 until = QDateTime::currentMSecsSinceEpoch() + 25'000;
-    while (!gather->done && QDateTime::currentMSecsSinceEpoch() < until) co_await Async::sleep(200);
-    *cancelled = true;
+    const QList<StreamOption> found = co_await askAddons(QStringLiteral("series"), QStringLiteral("%1:%2:%3").arg(request.imdbId).arg(next->season).arg(next->number), 25'000);
 
     const bool torrents = app.torrents()->available();
     QList<StreamOption> playable;
-    for (const StreamOption &o : gather->found)
+    for (const StreamOption &o : found)
         if (o.kind == Stream::Kind::Direct || (o.kind == Stream::Kind::Torrent && torrents)) playable.append(o);
     const SavedStream &previous = request.stream;
     std::optional<StreamOption> pick;
@@ -941,6 +1031,20 @@ QCoro::Task<std::optional<PlaybackRequest>> PlayerController::findNext(PlaybackR
     out.stream = pick->saved;
     out.startPositionMs = p && !p->finished() ? p->positionMs : 0;
     co_return out;
+}
+
+QCoro::Task<QList<StreamOption>> PlayerController::askAddons(QString type, QString id, int timeoutMs)
+{
+    struct Gather { QList<StreamOption> found; bool done = false; };
+    auto gather = std::make_shared<Gather>();
+    auto cancelled = std::make_shared<bool>(false);
+    App::instance().addons().streams(type, id,
+        [gather](const AddonStreams &s) { if (s.state == AddonStreams::State::Loaded) gather->found += s.streams; },
+        [gather] { gather->done = true; }, cancelled);
+    const qint64 until = QDateTime::currentMSecsSinceEpoch() + timeoutMs;
+    while (!gather->done && QDateTime::currentMSecsSinceEpoch() < until) co_await Async::sleep(200);
+    *cancelled = true;
+    co_return gather->found;
 }
 
 // --- Sleep timer -----------------------------------------------------------------------------
@@ -1089,6 +1193,7 @@ void PlayerController::close()
     }
     m_cast.stopDiscovery();
     m_currentUrl.clear();
+    m_watchPeers = false;
     m_poll.stop();
     m_sleepTimer.stop();
     ++m_generation;
@@ -1160,6 +1265,8 @@ QVariantMap PlayerController::status() const
         {"tracks", tracks},
         {"externalOn", s.externalOn ? QVariant(subMap(*s.externalOn)) : QVariant()},
         {"canHandOff", canHandOff()},
+        {"noPeers", s.noPeers},
+        {"noPeersSeconds", int(kNoPeersMs / 1000)},
     };
 }
 

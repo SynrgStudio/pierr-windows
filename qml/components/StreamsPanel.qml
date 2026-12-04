@@ -195,6 +195,7 @@ Item {
                             required property var modelData
                             width: parent.width
                             option: modelData
+                            live: panel.ui && panel.ui.swarms && modelData.saved.infoHash ? panel.ui.swarms[modelData.saved.infoHash] || null : null
                             torrentsReady: panel.torrentsReady
                             onClicked: panel.pick(modelData.saved)
                             onDownloadClicked: panel.download(modelData.saved)

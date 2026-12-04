@@ -10,6 +10,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
@@ -29,7 +30,7 @@ class PlayerController : public QObject
     Q_PROPERTY(MpvItem *mpv READ mpv WRITE setMpv NOTIFY mpvChanged)
     /** {request, preparing, error, torrent, externalSubs, loadingSubs, hasNext, nextUp, ended,
      *  subtitleDelayMs, sleep, stoppedByTimer, intro, introUsed, introVisible, second, tracks, externalOn,
-     *  canHandOff} */
+     *  canHandOff, noPeers, noPeersSeconds} */
     Q_PROPERTY(QVariantMap status READ status NOTIFY statusChanged)
     /** {positionMs, durationMs, paused, buffering, volume, muted, speed} — four times a second. */
     Q_PROPERTY(QVariantMap playback READ playback NOTIFY playbackChanged)
@@ -58,6 +59,11 @@ public:
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void setSpeed(double speed);
     Q_INVOKABLE void retry();
+    /** "Keep waiting": the torrent goes on looking for peers, without the "nobody is sharing this" card. */
+    Q_INVOKABLE void keepWaiting();
+    /** "Try another stream": asks the addons again and plays the best other source with people
+     *  sharing it now (live tracker counts), from the same position. */
+    Q_INVOKABLE void tryAnotherStream();
     Q_INVOKABLE void selectAudio(int trackId);
     Q_INVOKABLE void selectEmbeddedSubtitle(int trackId);
     Q_INVOKABLE void subtitlesOff();
@@ -124,6 +130,8 @@ private:
         std::optional<StremioSubtitle> second;
         QList<MpvTrack> tracks;
         std::optional<StremioSubtitle> externalOn;
+        /** A torrent still loading with no peers for a while: offers another source. */
+        bool noPeers = false;
     };
     struct Playback
     {
@@ -161,6 +169,10 @@ private:
     void saveIntro(const IntroSkip &intro);
     void maybePrefetchNext();
     QCoro::Task<std::optional<PlaybackRequest>> findNext(PlaybackRequest request);
+    /** Every addon's sources for [id], as many as answered within [timeoutMs]. */
+    static QCoro::Task<QList<StreamOption>> askAddons(QString type, QString id, int timeoutMs);
+    void watchPeers();
+    static QCoro::Task<std::optional<StreamOption>> findOtherStream(PlaybackRequest request, QSet<QString> tried);
     void fallAsleep();
     void changed() { Q_EMIT statusChanged(); }
     void showMediaControls(const PlaybackRequest &request);
@@ -198,4 +210,14 @@ private:
     MediaControls m_media;
     bool m_castingHere = false;
     QString m_currentUrl;
+    /** A torrent from a hash plays: watchPeers() looks for it loading with no peers. */
+    bool m_watchPeers = false;
+    /** Since when it has been loading with no peers (ms since the epoch). */
+    qint64 m_noPeersSince = 0;
+    /** "Keep waiting" (or already switching): no more "nobody is sharing this" for this source. */
+    bool m_noPeersHidden = false;
+    /** Sources of this video that found nobody sharing them: "Try another stream" skips them. */
+    QSet<QString> m_tried;
+    QString m_triedFor;
+    bool m_switching = false;
 };

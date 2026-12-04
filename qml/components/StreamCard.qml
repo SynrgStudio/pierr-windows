@@ -5,6 +5,8 @@ import Pierr
 Rectangle {
     id: card
     property var option
+    // The trackers' count right now ({seeders, leechers}), or null when none answered.
+    property var live: null
     property bool torrentsReady: false
     signal clicked()
     signal downloadClicked()
@@ -21,7 +23,8 @@ Rectangle {
         y: 12
         width: parent.width - 24
         spacing: 12
-        opacity: card.usable ? 1 : 0.45
+        // Unusable, or a torrent nobody is seeding right now: still there (and clickable), but dimmed.
+        opacity: !card.usable ? 0.45 : card.live && card.live.seeders === 0 ? 0.55 : 1
 
         Rectangle {
             width: 58
@@ -75,7 +78,11 @@ Rectangle {
                         const o = card.option
                         const parts = []
                         if (o.sizeLabel) parts.push(o.sizeLabel)
-                        if (o.seeders >= 0) parts.push(S.p("streams_seeds", o.seeders, [o.seeders]))
+                        const live = card.live
+                        // What the addon saw when it indexed the torrent, then what the trackers say now.
+                        if (live && o.seeders >= 0) parts.push(S.p("streams_seeds_live", live.seeders, [o.seeders, live.seeders]))
+                        else if (live) parts.push(S.p("streams_seeds", live.seeders, [live.seeders]))
+                        else if (o.seeders >= 0) parts.push(S.p("streams_seeds", o.seeders, [o.seeders]))
                         if (o.source) parts.push(o.source)
                         if (o.languages.length) parts.push(o.languages.join(" "))
                         if (o.kind === "Torrent" && !card.torrentsReady) parts.push(S.t("streams_torrent_no_engine"))

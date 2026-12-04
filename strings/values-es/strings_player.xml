@@ -28,6 +28,15 @@
     <string name="player_play_anyway">Reproducir igual</string>
     <string name="player_error_title">No se pudo reproducir</string>
     <string name="player_other_stream">Otra fuente</string>
+    <string name="player_no_peers_title">Nadie parece estar compartiendo esto</string>
+    <plurals name="player_no_peers_body">
+        <item quantity="one">Ningún par en %1$d segundo. Otra fuente puede arrancar enseguida.</item>
+        <item quantity="other">Ningún par en %1$d segundos. Otra fuente puede arrancar enseguida.</item>
+    </plurals>
+    <string name="player_try_other_stream">Probar otra fuente</string>
+    <string name="player_keep_waiting">Seguir esperando</string>
+    <string name="player_finding_other_stream">Buscando otra fuente…</string>
+    <string name="player_error_no_other_stream">Ninguna otra fuente tiene gente compartiéndola ahora.</string>
     <string name="player_episode_label">T%1$d · E%2$d</string>
     <string name="player_episode_label_titled">T%1$d · E%2$d — %3$s</string>
     <string name="player_connecting_torrent">Conectando con el torrent…</string>
