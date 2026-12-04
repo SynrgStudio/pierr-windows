@@ -86,6 +86,11 @@ protected:
 private:
     void processEvents();
     void setFileState(FileState state, const QString &error = {});
+    /** Playback went on after a pause: reopens the audio output if the pause was long. */
+    void resumed();
+
+    /** A pause this long (wall clock, so the PC's sleep counts) reopens the audio output. */
+    static constexpr qint64 kLongPauseMs = 5 * 60'000;
 
     std::shared_ptr<MpvCore> m_core;
     bool m_silent = false;
@@ -95,6 +100,8 @@ private:
     bool m_buffering = false;
     bool m_started = false;
     qint64 m_startedAt = 0;
+    /** When the current pause began (0 while playing). */
+    qint64 m_pausedAt = 0;
     FileState m_fileState = FileState::Idle;
     QString m_error;
 };

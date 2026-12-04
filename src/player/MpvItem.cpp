@@ -145,6 +145,7 @@ void MpvItem::componentComplete()
     mpv_observe_property(mpv, Duration, "duration", MPV_FORMAT_DOUBLE);
     mpv_observe_property(mpv, Pause, "pause", MPV_FORMAT_FLAG);
     mpv_observe_property(mpv, PausedForCache, "paused-for-cache", MPV_FORMAT_FLAG);
+    mpv_request_log_messages(mpv, "warn");
     mpv_set_wakeup_callback(mpv, [](void *item) {
         QMetaObject::invokeMethod(static_cast<MpvItem *>(item), &MpvItem::processEvents, Qt::QueuedConnection);
     }, this);
@@ -238,6 +239,20 @@ void MpvItem::setFileState(FileState state, const QString &error)
     Q_EMIT fileStateChanged();
 }
 
+void MpvItem::resumed()
+{
+    // After hours paused, the video went on but the sound only came back minutes later, or after
+    // closing and opening the player (seen in other mpv players too): the audio device had gone
+    // idle, or was replaced, under an output still open. Opening the output again is what
+    // reopening the player did, without leaving.
+    const qint64 pausedMs = QDateTime::currentMSecsSinceEpoch() - m_pausedAt;
+    if (m_pausedAt > 0 && pausedMs >= kLongPauseMs && m_fileState == FileState::Loaded) {
+        qInfo() << "mpv: resumed after" << pausedMs / 60'000 << "min paused, reopening the audio output";
+        command({"ao-reload"});
+    }
+    m_pausedAt = 0;
+}
+
 void MpvItem::processEvents()
 {
     while (true) {
@@ -256,10 +271,14 @@ void MpvItem::processEvents()
                 m_duration = has && p->format == MPV_FORMAT_DOUBLE ? *static_cast<double *>(p->data) : 0;
                 Q_EMIT durationChanged();
                 break;
-            case Pause:
-                m_paused = has && *static_cast<int *>(p->data);
+            case Pause: {
+                const bool paused = has && *static_cast<int *>(p->data);
+                if (paused && !m_paused) m_pausedAt = QDateTime::currentMSecsSinceEpoch();
+                else if (!paused && m_paused) resumed();
+                m_paused = paused;
                 Q_EMIT pausedChanged();
                 break;
+            }
             case PausedForCache:
                 m_buffering = has && *static_cast<int *>(p->data);
                 Q_EMIT bufferingChanged();
@@ -283,6 +302,14 @@ void MpvItem::processEvents()
                 Q_EMIT startedChanged();
             }
             break;
+        case MPV_EVENT_LOG_MESSAGE: {
+            // Only the audio output's: what happened to the sound, if it goes missing again.
+            auto m = static_cast<mpv_event_log_message *>(event->data);
+            const QByteArray prefix(m->prefix);
+            if (prefix.startsWith("ao") || prefix == "audio")
+                qWarning().noquote() << "mpv" << prefix << QString::fromUtf8(m->text).trimmed();
+            break;
+        }
         case MPV_EVENT_END_FILE: {
             auto end = static_cast<mpv_event_end_file *>(event->data);
             if (end->reason == MPV_END_FILE_REASON_EOF) setFileState(FileState::Ended);
