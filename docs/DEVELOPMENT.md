@@ -349,7 +349,11 @@ folders, servers, extension stores. The app and its pages never name a store or 
 - `installer/Pierr.wxs` is built with WiX 5, a dotnet tool installed in `C:\Qt\buildtools\wix` on first use.
   - It installs per user into `%LOCALAPPDATA%\Pierr`, with Start menu and desktop shortcuts and no questions.
   - It uses the Compose version's UpgradeCode, so it replaces that version.
-  - `LAUNCHAPP=1` opens Pierr when the install is done.
+  - It ends any `pierr.exe` still running first (`util:CloseApplication`, WiX's Util extension, which
+    `package.ps1` adds on first use). A close message wouldn't do: with "close to the notification area" on,
+    it only hides the window. Stores are written with `QSaveFile`, so ending it leaves no half-written file.
+  - Pierr opens when the install is done: with `LAUNCHAPP=1` (the updater passes it), or with any UI
+    (`UILevel > 2`, a double-click); not with `/qn`.
   - **`pierr.exe` must carry a version** (`resources/pierr.rc`, from the CMake version). Windows
     Installer never replaces a file that has a version with one that has none, so an upgrade from
     the Compose version removed its `Pierr.exe` and installed nothing in its place.
@@ -366,6 +370,10 @@ folders, servers, extension stores. The app and its pages never name a store or 
   - `platform/Updater` finds the newest one among the last 20 releases and checks its sha256
     (GitHub's asset digest).
   - It then runs `msiexec /i … /passive` and quits.
+  - **Quit with `win.quitApp()`, never a bare `Qt.quit()`.** In Qt 6 a quit first closes the windows, and
+    with "close to the notification area" on the window only hides. The updaters of 0.2.5 and 0.3.0 do
+    that: the old version stayed running and took over the new one when it opened. Since 0.3.0.1 the
+    installer ends it, whatever version asked for the update.
 - The installer carries `LICENSE.txt` and `installer/NOTICE.txt` (the source's address and each
   bundled component's license). shinchiro's libmpv is a GPL build, so every installer published
   needs its source published too. Update the notice when a dependency changes.

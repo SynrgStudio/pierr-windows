@@ -251,10 +251,12 @@ Window {
             Platform.MenuItem { text: S.t("tray_quit"); onTriggered: win.quitApp() }
         }
     }
-    // The installer is running: close so it can replace the files.
+    // The installer is running: close so it can replace the files. Through quitApp(): Qt.quit()
+    // first closes the window, and with "close to the notification area" on that only hid it, so
+    // the old version kept running (and took over the new one when it opened).
     Connections {
         target: Updater
-        function onQuitRequested() { Qt.quit() }
+        function onQuitRequested() { win.quitApp() }
     }
 
     Shortcut { sequence: "F11"; onActivated: win.toggleFullscreen() }

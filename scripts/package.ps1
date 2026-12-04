@@ -31,10 +31,12 @@ Copy-Item "$root\installer\NOTICE.txt" $stage
 
 $wix = 'C:\Qt\buildtools\wix\wix.exe'
 if (-not (Test-Path $wix)) { dotnet tool install wix --version 5.0.2 --tool-path (Split-Path $wix) | Out-Null }
+# The Util extension (closing a running Pierr), into WiX's per-user extension cache on first use.
+if (-not ((& $wix extension list -g) -match 'WixToolset\.Util\.wixext 5\.0\.2')) { & $wix extension add -g WixToolset.Util.wixext/5.0.2 | Out-Null }
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
 $msi = Join-Path $dist "Pierr-$version.msi"
-& $wix build "$root\installer\Pierr.wxs" -arch x64 -d "Version=$version" -d "Stage=$stage" -d "Resources=$root\resources" -o $msi
+& $wix build "$root\installer\Pierr.wxs" -arch x64 -ext WixToolset.Util.wixext -d "Version=$version" -d "Stage=$stage" -d "Resources=$root\resources" -o $msi
 if ($LASTEXITCODE -ne 0) { throw 'wix build failed' }
 Remove-Item "$dist\*.wixpdb" -ErrorAction SilentlyContinue
 $hash = (Get-FileHash $msi -Algorithm SHA256).Hash.ToLower()

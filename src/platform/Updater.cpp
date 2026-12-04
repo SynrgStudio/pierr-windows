@@ -121,6 +121,8 @@ void Updater::install()
             co_return;
         }
         setState("installing");
+        // Everything on disk before the installer starts: it ends any Pierr still running.
+        App::instance().writeAll();
         // LAUNCHAPP: the installer opens the new version when it is done.
         if (!QProcess::startDetached("msiexec", {"/i", QDir::toNativeSeparators(path), "/passive", "/norestart", "LAUNCHAPP=1"})) {
             setState("failed", "msiexec failed");

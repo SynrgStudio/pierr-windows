@@ -1,10 +1,11 @@
 <!--
   Pierr's installer (WiX 5), built by scripts/package.ps1 from the staged app folder.
   Per user, into %LOCALAPPDATA%\Pierr, with no questions: the same UpgradeCode and folder as the
-  Compose version (0.1.x), so installing this replaces it. LAUNCHAPP=1 opens Pierr when done (the
-  in-app updater passes it).
+  Compose version (0.1.x), so installing this replaces it. A Pierr still running is closed first,
+  and Pierr opens when the install is done: always with LAUNCHAPP=1 (the in-app updater passes it),
+  and without it unless the install is silent (/qn).
 -->
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Package Name="Pierr" Manufacturer="SynrgStudio" Version="$(Version)" Scope="perUser"
            UpgradeCode="d25549c9-fabc-40b4-b3ff-70c0bf63ae69" Compressed="yes">
     <SummaryInformation Description="Movies and series with your Stremio addons" />
@@ -40,9 +41,16 @@
       </Component>
     </Feature>
 
+    <!-- Ends any pierr.exe of this user before the files are replaced (rqbit goes with it: it lives
+         in Pierr's job object). Asking it to close isn't enough: with "close to the notification
+         area" on, a close only hides the window, and the in-app updater of 0.2.5 and 0.3.0 left the
+         old version running, which then took over the new one when it opened. Settings and progress
+         are written with QSaveFile, so ending it never leaves a half-written file. -->
+    <util:CloseApplication Id="ClosePierr" Target="pierr.exe" TerminateProcess="0" RebootPrompt="no" />
+
     <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]pierr.exe&quot;" Return="asyncNoWait" Impersonate="yes" />
     <InstallExecuteSequence>
-      <Custom Action="LaunchApp" After="InstallFinalize" Condition="LAUNCHAPP AND NOT REMOVE" />
+      <Custom Action="LaunchApp" After="InstallFinalize" Condition="NOT REMOVE AND (LAUNCHAPP OR UILevel &gt; 2)" />
     </InstallExecuteSequence>
   </Package>
 </Wix>
