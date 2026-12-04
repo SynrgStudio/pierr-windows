@@ -31,6 +31,15 @@ Addons describe streams in free text. The app reads it into:
 Order within each addon: already cached on a debrid service first, CAM recordings last, then by quality, then by
 seeds. Chips filter by quality (All, 4K, 1080p, 720p, Other).
 
+## Live seed counts
+
+The seeds an addon shows are what it saw when it indexed the torrent, sometimes months ago. Since 0.3.0, as the
+list loads, Pierr asks `scrape_trackers` large public trackers how many seeds each torrent has right now (a UDP
+"scrape", up to `scrape_per_request` torrents per request, about half a second for a whole list) and shows both:
+"20 → 0 seeds". A torrent with no seeds now is faded, and the automatic choice goes by the live count.
+
+- A tracker only counts the peers that announce to it, so a 0 is almost always a dead torrent, but not always.
+
 ## Continue with the same stream
 
 If a title was started in the app, the panel starts with "Continue with the same stream" and the minute it
@@ -42,7 +51,8 @@ another one.
 An option in Settings → Playback. "Watch now" then skips the list and plays the best stream within the user's
 limits: highest quality (4K, 1080p or 720p) and largest file (any, 2, 5 or 10 GB). It never takes a CAM
 recording, an external link or a torrent with no seeds; it keeps the release of the episode before (Stremio's
-`bingeGroup`); then it prefers cached on a debrid service, the higher quality, enough seeds, and the smaller file.
+`bingeGroup`); then it prefers cached on a debrid service, the higher quality, enough seeds, and the smaller file. Seeds are the
+live count where a tracker answered (since 0.3.0).
 
 - It waits for every addon, or `auto_pick_wait_s` s once it has a good stream, and never more than
   `auto_pick_max_s` s. Season downloads and smart downloads choose with the same rules.
@@ -68,7 +78,13 @@ recording, an external link or a torrent with no seeds; it keeps the release of 
   (`torrent_add_tries` tries). If Windows has reserved the port rqbit used last time (Hyper-V and WSL reserve port
   ranges), rqbit can't start; Pierr notices and starts it with a new port. Before 0.2.5, a torrent opened right
   after Pierr started, for example from the "keep watching" card, could stay on "Connecting".
-- Many torrent results come without trackers; a list of well-known public trackers is added, as Stremio does.
+- Many torrent results come without trackers; public trackers are added to every torrent, as Stremio does. Since
+  0.3.0 they come from ngosang/trackerslist's "best" list (trackers that answered its daily check), fetched when
+  the engine starts and kept `tracker_list_days` days; until then, or if it can't be fetched, the list built into
+  the app is used.
+- **Nobody sharing it:** when a torrent finds no peer in `no_peers_s` s, the player offers **Try another stream**
+  (or keep waiting). It picks one from the same addons: the same quality first, never one already tried, a CAM
+  recording or a torrent with no live seeds. New in 0.3.0.
 - **Warming up:** resting the mouse on a torrent in the list starts fetching it, so it plays sooner if picked;
   unpicked, it stops after `torrent_warm_s` s (at most two at a time).
 - **The seek bar** shows what is already there: mpv's own cache, plus, for a torrent, rqbit's piece bitmap
@@ -79,6 +95,6 @@ recording, an external link or a torrent with no seeds; it keeps the release of 
   there reuses it.
 - **Downloads** of torrents use the same engine and are moved into the downloads folder when complete.
 
-## Not done in 0.2.5
+## Not done in 0.3.0
 
 - No limit on torrent upload, and no special handling of metered connections (the Android app has one).

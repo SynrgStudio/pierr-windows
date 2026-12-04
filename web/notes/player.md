@@ -63,6 +63,9 @@ In the sound panel, kept for every video, as FFmpeg audio filters inside mpv:
 - **Clearer dialogue:** an equalizer lifts the voice range (around 2.5 kHz) and lowers the rumble around 150 Hz.
 - **Volume boost:** 150% or 200% (`volume_boost_max_pct`), louder than Windows' maximum.
 - A limiter at the end of the chain keeps a boosted or compressed sound from clipping.
+- **After a long pause:** resuming after `audio_reopen_pause_min` minutes or more paused reopens the audio output.
+  Before 0.3.0, after hours paused the video could go on without sound until the player was opened again (other
+  mpv-based players do the same).
 
 ## Skip intro
 

@@ -68,5 +68,5 @@ window, mouse and keyboard, a player that starts quickly, and the same library a
 
 ## Status
 
-0.2.4 (2026-12-02) was the first public release, and 0.2.5 followed the next day: an unsigned MSI on GitHub Releases, published in the Android repository's
+0.2.4 (2026-12-02) was the first public release, 0.2.5 followed the next day and 0.3.0 on 2026-12-04: an unsigned MSI on GitHub Releases, published in the Android repository's
 releases (`[project].releases`) and never marked "latest". It is not on the Microsoft Store or any other store.

@@ -1,5 +1,18 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-04 (0.3.0)
+
+- For Pierr for Windows 0.3.0.
+- `facts.toml`: version, date, links, installer size (63.5 MB, unchanged when rounded) and SHA-256; new behavior
+  facts `scrape_trackers`, `scrape_per_request`, `no_peers_s`, `tracker_list_days`, `audio_reopen_pause_min`. The
+  counts are still 0.2.4's.
+- `streams-and-torrents.md`: live seed counts ("20 → 0 seeds"), "Try another stream" after 20 s without a peer, and
+  the public trackers now fetched from ngosang/trackerslist; the automatic pick uses the live seed count.
+- `player.md`: the audio output reopens when resuming after a long pause.
+- `android.md`, `overview.md`, `install-and-updates.md`: the new versions and the shared features.
+- `rules.md`: rule 8 says 0.3.0.
+- No pictures of the live counts or the "Try another stream" card yet.
+
 ## 2026-12-03 (0.2.5)
 
 - For Pierr for Windows 0.2.5.

@@ -1,23 +1,23 @@
 # Pierr for Windows' corpus: what is true about it and can be published. The format is synrgs-web's CORPUS.md.
-# Numbers come from the released source (tags v0.2.4 and v0.2.5 of SynrgStudio/pierr-windows), the published
+# Numbers come from the released source (tags v0.2.4, v0.2.5 and v0.3.0 of SynrgStudio/pierr-windows), the published
 # release, or the measurements in docs/DEVELOPMENT.md; each says which. The counts (texts, lines, files, tests) are
 # still those of 0.2.4.
 
 [project]
 name = "Pierr for Windows"
 short_name = "Pierr"
-version = "0.2.5"
-released = 2026-12-03
+version = "0.3.0"
+released = 2026-12-04
 license = "GPL-3.0-or-later"
 platforms = ["Windows 10 (64-bit)", "Windows 11"]
 language = "C++20 with Qt 6 Quick (QML); libmpv for video; rqbit (Rust) for torrents, as a separate process driven over its HTTP API"
 repo = "https://github.com/SynrgStudio/pierr-windows"
-download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.2.5/Pierr-0.2.5.msi"
+download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.3.0/Pierr-0.3.0.msi"
 releases = "https://github.com/SynrgStudio/pierr-android/releases"
-release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.2.5"
+release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.3.0"
 site = "https://pierr.synrgs.tech"
 status = "early releases (0.2.4, 2026-12-02, was the first public one); an unsigned MSI on GitHub Releases (published next to the Android APKs, never marked latest), not on any store"
-installer_sha256 = "196f310d199dea1a8d0626c516e9f6c10b231204aae8c3ce8970238786d521b8"
+installer_sha256 = "4c9b0838440ec6386c7cb8f4de91bbc6689bc578f4a71e9fd9b1da5561924daa"
 
 # The machine the measurements below were taken on (docs/DEVELOPMENT.md, "Measurements").
 [bench_machine]
@@ -40,9 +40,9 @@ icon = "icon.svg"
 [facts.installer_mb]
 value = 63.5
 unit = "MB"
-what = "size of the 0.2.5 installer as published (63,463,424 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
-source = "GitHub release windows-v0.2.5 of SynrgStudio/pierr-android, asset Pierr-0.2.5.msi (SHA-256 196f310d199dea1a8d0626c516e9f6c10b231204aae8c3ce8970238786d521b8)"
-date = 2026-12-03
+what = "size of the 0.3.0 installer as published (63,508,480 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
+source = "GitHub release windows-v0.3.0 of SynrgStudio/pierr-android, asset Pierr-0.3.0.msi (SHA-256 4c9b0838440ec6386c7cb8f4de91bbc6689bc578f4a71e9fd9b1da5561924daa)"
+date = 2026-12-04
 
 [facts.languages]
 value = 3
@@ -222,6 +222,43 @@ unit = "% of one core"
 what = "about how much CPU 720p playback takes with mpv's hardware decoding on NVIDIA (NVDEC, zero-copy through CUDA)"
 source = "docs/DEVELOPMENT.md, mpv"
 date = 2026-11-28
+
+# ---------------------------------------------------------------- behavior added in 0.3.0 (from the source)
+
+[facts.scrape_trackers]
+value = 4
+unit = "trackers"
+what = "large public trackers asked for live seed counts when the list of streams loads (a UDP scrape, BEP 15); the highest count wins"
+source = "torrent/TrackerScrape.h and .cpp at v0.3.0"
+date = 2026-12-04
+
+[facts.scrape_per_request]
+value = 70
+unit = "torrents"
+what = "torrents covered by one scrape request to one tracker, so a whole list of streams takes a couple of round trips (about half a second)"
+source = "torrent/TrackerScrape.h and .cpp at v0.3.0"
+date = 2026-12-04
+
+[facts.no_peers_s]
+value = 20
+unit = "s"
+what = "how long a torrent loads without finding a single peer before the player offers \"Try another stream\""
+source = "player/PlayerController.cpp (kNoPeersMs) at v0.3.0"
+date = 2026-12-04
+
+[facts.tracker_list_days]
+value = 3
+unit = "days"
+what = "how long the list of public trackers fetched from ngosang/trackerslist (\"best\") is kept before it is fetched again; the list built into the app is the fallback"
+source = "torrent/TrackerList.h at v0.3.0"
+date = 2026-12-04
+
+[facts.audio_reopen_pause_min]
+value = 5
+unit = "minutes"
+what = "a pause at least this long reopens the audio output when playback resumes (after hours paused, the sound could stay missing)"
+source = "player/MpvItem.h (kLongPauseMs) at v0.3.0"
+date = 2026-12-04
 
 # ---------------------------------------------------------------- behavior added in 0.2.5 (from the source)
 
