@@ -1,5 +1,14 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-04 (0.3.0.1)
+
+- For Pierr for Windows 0.3.0.1, a fix: updates no longer get stuck on "Installing…".
+- `facts.toml`: version, links, installer size (63.9 MB, was 63.5: the installer now carries WiX's
+  close-the-running-app action) and SHA-256.
+- `install-and-updates.md`: the installer closes a Pierr still running and opens Pierr when done; what happened
+  before 0.3.0.1.
+- `overview.md`, `rules.md` (rule 8): 0.3.0.1.
+
 ## 2026-12-04 (0.3.0)
 
 - For Pierr for Windows 0.3.0.

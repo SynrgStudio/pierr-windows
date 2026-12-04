@@ -1,23 +1,23 @@
 # Pierr for Windows' corpus: what is true about it and can be published. The format is synrgs-web's CORPUS.md.
-# Numbers come from the released source (tags v0.2.4, v0.2.5 and v0.3.0 of SynrgStudio/pierr-windows), the published
+# Numbers come from the released source (tags v0.2.4, v0.2.5, v0.3.0 and v0.3.0.1 of SynrgStudio/pierr-windows), the published
 # release, or the measurements in docs/DEVELOPMENT.md; each says which. The counts (texts, lines, files, tests) are
 # still those of 0.2.4.
 
 [project]
 name = "Pierr for Windows"
 short_name = "Pierr"
-version = "0.3.0"
+version = "0.3.0.1"
 released = 2026-12-04
 license = "GPL-3.0-or-later"
 platforms = ["Windows 10 (64-bit)", "Windows 11"]
 language = "C++20 with Qt 6 Quick (QML); libmpv for video; rqbit (Rust) for torrents, as a separate process driven over its HTTP API"
 repo = "https://github.com/SynrgStudio/pierr-windows"
-download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.3.0/Pierr-0.3.0.msi"
+download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.3.0.1/Pierr-0.3.0.1.msi"
 releases = "https://github.com/SynrgStudio/pierr-android/releases"
-release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.3.0"
+release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.3.0.1"
 site = "https://pierr.synrgs.tech"
 status = "early releases (0.2.4, 2026-12-02, was the first public one); an unsigned MSI on GitHub Releases (published next to the Android APKs, never marked latest), not on any store"
-installer_sha256 = "4c9b0838440ec6386c7cb8f4de91bbc6689bc578f4a71e9fd9b1da5561924daa"
+installer_sha256 = "3034573f340e658ed9f08f58d0fb020de07bee6a55cf5acca3a2c790fce74fc8"
 
 # The machine the measurements below were taken on (docs/DEVELOPMENT.md, "Measurements").
 [bench_machine]
@@ -38,10 +38,10 @@ icon = "icon.svg"
 # ---------------------------------------------------------------- the release
 
 [facts.installer_mb]
-value = 63.5
+value = 63.9
 unit = "MB"
-what = "size of the 0.3.0 installer as published (63,508,480 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
-source = "GitHub release windows-v0.3.0 of SynrgStudio/pierr-android, asset Pierr-0.3.0.msi (SHA-256 4c9b0838440ec6386c7cb8f4de91bbc6689bc578f4a71e9fd9b1da5561924daa)"
+what = "size of the 0.3.0.1 installer as published (63,909,888 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
+source = "GitHub release windows-v0.3.0.1 of SynrgStudio/pierr-android, asset Pierr-0.3.0.1.msi (SHA-256 3034573f340e658ed9f08f58d0fb020de07bee6a55cf5acca3a2c790fce74fc8)"
 date = 2026-12-04
 
 [facts.languages]
