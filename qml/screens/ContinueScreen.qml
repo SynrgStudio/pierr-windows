@@ -184,7 +184,8 @@ Item {
             visible: false
             z: 10
             anchors { right: parent.right; top: parent.top; topMargin: 80 }
-            width: 260
+            // As wide as the longest item, so no language's text touches the edge.
+            width: Math.max(220, menuColumn.widest + 12)
             height: menuColumn.implicitHeight + 12
             radius: 12
             color: Theme.surfaceHigh
@@ -192,11 +193,12 @@ Item {
             Column {
                 id: menuColumn
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
-                MenuItem_ { icon: "info"; text: S.t("continue_open_details"); onClicked: { menuBox.visible = false; row.details() } }
+                readonly property real widest: Math.max(detailsItem.implicitWidth, restItem.visible ? restItem.implicitWidth : 0, watchedItem.implicitWidth, removeItem.implicitWidth)
+                MenuItem_ { id: detailsItem; icon: "info"; text: S.t("continue_open_details"); onClicked: { menuBox.visible = false; row.details() } }
                 // From a little before where it was left to the end, to watch offline.
-                MenuItem_ { visible: row.canDownloadRest; icon: "download"; text: S.t("downloads_rest_action"); onClicked: { menuBox.visible = false; row.downloadRest() } }
-                MenuItem_ { icon: "check-circle"; text: row.watchedLabel; onClicked: { menuBox.visible = false; row.watched() } }
-                MenuItem_ { icon: "close"; text: S.t("continue_remove"); onClicked: { menuBox.visible = false; row.removed() } }
+                MenuItem_ { id: restItem; visible: row.canDownloadRest; icon: "download"; text: S.t("downloads_rest_action"); onClicked: { menuBox.visible = false; row.downloadRest() } }
+                MenuItem_ { id: watchedItem; icon: "check-circle"; text: row.watchedLabel; onClicked: { menuBox.visible = false; row.watched() } }
+                MenuItem_ { id: removeItem; icon: "close"; text: S.t("continue_remove"); onClicked: { menuBox.visible = false; row.removed() } }
             }
         }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (!hovered) menuBox.visible = false }
@@ -209,10 +211,12 @@ Item {
         property string text
         signal clicked()
         width: parent ? parent.width : 240
+        implicitWidth: itemRow.implicitWidth + 26
         height: 40
         radius: 8
         color: itemHover.hovered ? "#14FFFFFF" : "transparent"
         Row {
+            id: itemRow
             anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
             spacing: 10
             Icon { name: item.icon; size: 20; anchors.verticalCenter: parent.verticalCenter }

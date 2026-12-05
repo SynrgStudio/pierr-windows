@@ -106,7 +106,8 @@ Item {
                     id: menuBox
                     visible: false
                     anchors { right: parent.right; top: parent.top; topMargin: 70 }
-                    width: 220
+                    // As wide as the longest entry, so no language's text touches the edge.
+                    width: Math.max(200, menuColumn.widest + 12)
                     height: menuColumn.implicitHeight + 12
                     radius: 12
                     color: Theme.surfaceHigh
@@ -114,17 +115,21 @@ Item {
                     Column {
                         id: menuColumn
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+                        readonly property real widest: Math.max(pauseEntry.visible ? pauseEntry.implicitWidth : 0, resumeEntry.visible ? resumeEntry.implicitWidth : 0, removeEntry.implicitWidth)
                         MenuEntry {
+                            id: pauseEntry
                             visible: row.modelData.active
                             text: S.t("downloads_pause")
                             onClicked: { menuBox.visible = false; App.downloads.pause(row.modelData.id) }
                         }
                         MenuEntry {
+                            id: resumeEntry
                             visible: row.modelData.status === "Paused" || row.modelData.status === "Failed"
                             text: S.t(row.modelData.status === "Failed" ? "common_retry" : "downloads_resume")
                             onClicked: { menuBox.visible = false; App.downloads.resume(row.modelData.id) }
                         }
                         MenuEntry {
+                            id: removeEntry
                             text: S.t(row.done ? "downloads_delete" : "downloads_cancel")
                             onClicked: { menuBox.visible = false; App.downloads.remove(row.modelData.id) }
                         }
@@ -141,10 +146,11 @@ Item {
         property string text
         signal clicked()
         width: parent ? parent.width : 200
+        implicitWidth: entryLabel.implicitWidth + 28
         height: visible ? 40 : 0
         radius: 8
         color: entryHover.hovered ? "#14FFFFFF" : "transparent"
-        Label { anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter } text: entry.text; style: Theme.bodyMedium }
+        Label { id: entryLabel; anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter } text: entry.text; style: Theme.bodyMedium }
         HoverHandler { id: entryHover; cursorShape: Qt.PointingHandCursor }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: entry.clicked() }
     }

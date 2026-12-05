@@ -125,6 +125,8 @@
     <string name="settings_alerts_title">Notifications</string>
     <string name="settings_alerts_subtitle">When a new episode comes out for a show on your list or one you're watching. They also show up in Continue.</string>
     <string name="settings_alerts_toggle">Notify me about new episodes</string>
+    <string name="settings_alerts_wifi_only">Check only on Wi-Fi</string>
+    <string name="settings_alerts_wifi_only_hint">Each check uses a few KB of data. On Wi-Fi only, alerts wait until you connect.</string>
     <string name="settings_alerts_blocked">Android is blocking Pierr's notifications.</string>
     <string name="settings_alerts_allow">Allow notifications</string>
 
@@ -201,7 +203,6 @@
     <string name="stats_busiest_day">You watch the most on %1$s.</string>
     <string name="stats_by_month">By month</string>
     <string name="stats_top">Most watched</string>
-    <string name="stats_note">Time counts from version 0.8.0 on this phone. Finished movies and episodes also include what you watched in Stremio.</string>
     <string name="stats_empty_title">Nothing yet</string>
     <string name="stats_empty_body">Watch something and come back.</string>
     <!-- Labels under the numbers in Stats. -->

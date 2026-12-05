@@ -14,6 +14,21 @@ Rectangle {
     }
     readonly property var release: Updater.release
 
+    // The release notes in short, as on Android: each item's bold lead ("**New tab:** …" → "New tab"),
+    // or its text; no headings ("### New") and nothing after the "---" footer.
+    function notesPreview(notes) {
+        return notes.split("\n---")[0].split(/\r?\n/)
+            .map(line => line.trim().replace(/^- /, ""))
+            .filter(line => line !== "" && !line.startsWith("#"))
+            .map(line => {
+                const lead = line.startsWith("**") ? line.slice(2).split("**")[0] : line
+                return lead.replace(/\*\*/g, "").replace(/`/g, "").trim().replace(/:$/, "")
+            })
+            .slice(0, 3)
+            .map(item => "• " + item)
+            .join("\n")
+    }
+
     Column {
         id: column
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
@@ -30,7 +45,7 @@ Rectangle {
         Label {
             visible: Updater.state === "available" && !!card.release.notes
             width: parent.width
-            text: (card.release.notes || "").slice(0, 600)
+            text: card.notesPreview(card.release.notes || "")
             style: Theme.bodySmall
             color: Theme.textDim
             wrapMode: Text.WordWrap

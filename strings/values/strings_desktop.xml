@@ -31,4 +31,6 @@
     <string name="stats_time">watched in Pierr</string>
     <string name="continue_empty_text">What you start watching shows up here, including what you watch in Stremio or on your phone. New episodes of your shows too.</string>
     <string name="settings_handoff_note">When you stop something on another device with the same Stremio account (Pierr on your phone, Stremio). Checked every 5 minutes while Pierr is running, in the notification area too.</string>
+    <string name="stats_note">Time counts on this computer since Pierr was installed. Finished movies and episodes also include what you watched in Stremio.</string>
+    <string name="streams_download_offline">It's on this computer: no internet needed</string>
 </resources>

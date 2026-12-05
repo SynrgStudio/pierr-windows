@@ -115,6 +115,8 @@
     <string name="settings_alerts_title">Avisos</string>
     <string name="settings_alerts_subtitle">Cuando sale un episodio de una serie de tu lista o que estás viendo. También aparecen en Continuar.</string>
     <string name="settings_alerts_toggle">Avisarme de episodios nuevos</string>
+    <string name="settings_alerts_wifi_only">Revisar solo con Wi-Fi</string>
+    <string name="settings_alerts_wifi_only_hint">Cada revisión usa unos pocos KB de datos. Solo con Wi-Fi, los avisos esperan a que te conectes.</string>
     <string name="settings_alerts_blocked">Android tiene bloqueados los avisos de Pierr.</string>
     <string name="settings_alerts_allow">Permitir avisos</string>
 
@@ -182,7 +184,6 @@
     <string name="stats_busiest_day">El día que más mirás: %1$s.</string>
     <string name="stats_by_month">Por mes</string>
     <string name="stats_top">Lo más visto</string>
-    <string name="stats_note">El tiempo se cuenta desde la versión 0.8.0 en este celular. Las películas y episodios terminados también incluyen lo que viste en Stremio.</string>
     <string name="stats_empty_title">Todavía nada</string>
     <string name="stats_empty_body">Mirá algo y volvé.</string>
     <plurals name="stats_movies">

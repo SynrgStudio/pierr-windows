@@ -60,7 +60,6 @@
     <string name="streams_resume_same">Continue with the same stream</string>
     <string name="streams_from_min">from min %1$d</string>
     <string name="streams_play_download">Watch the download</string>
-    <string name="streams_download_offline">It's on your phone: no data or internet needed</string>
     <string name="streams_cached">⚡ Cached</string>
     <plurals name="streams_seeds">
         <item quantity="one">%1$d seed</item>

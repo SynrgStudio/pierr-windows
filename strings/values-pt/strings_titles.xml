@@ -54,7 +54,6 @@
     <string name="streams_resume_same">Continuar com a mesma fonte</string>
     <string name="streams_from_min">a partir do min %1$d</string>
     <string name="streams_play_download">Assistir o download</string>
-    <string name="streams_download_offline">Está no seu celular: não precisa de dados nem de internet</string>
     <string name="streams_cached">⚡ Em cache</string>
     <plurals name="streams_seeds">
         <item quantity="one">%1$d seed</item>

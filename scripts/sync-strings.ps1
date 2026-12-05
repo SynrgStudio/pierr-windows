@@ -9,7 +9,7 @@ $target = Join-Path $root 'strings'
 # Pierr for Windows' own text: these files stay as they are.
 $own = 'strings_reader.xml', 'strings_desktop.xml'
 # Android text written for the phone: the desktop has its own (in strings_desktop.xml).
-$desktopOwn = '<string name="(settings_stremio_subtitle|settings_password_note|settings_backup_failed|stats_time|continue_empty_text|settings_handoff_note)">'
+$desktopOwn = '<string name="(settings_stremio_subtitle|settings_password_note|settings_backup_failed|stats_time|continue_empty_text|settings_handoff_note|stats_note|streams_download_offline)">'
 # Android escapes ' " @ ? with a backslash.
 $escape = '\\([''"@?])'
 
