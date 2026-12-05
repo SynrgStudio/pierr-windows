@@ -1,5 +1,18 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-05 (0.4.0)
+
+- For Pierr for Windows 0.4.0: "Download on another device".
+- `facts.toml`: version, links, installer size (64.0 MB) and SHA-256; new behavior facts `device_shown_days` and
+  `send_window_days`; `handoff_check_min` is now 1 (every minute, was 5) and also covers downloads sent here.
+- `player.md`: a "Download on another device" section. `android.md`: the shared feature and its one difference (a
+  phone with Pierr closed asks for a tap). `overview.md`: the feature and the release list. `install-and-updates.md`:
+  file names and the digest's version. `rules.md`: rule 8 says 0.4.0; rule 9 says how the two new pictures were taken.
+- New pictures: `streams-download-on.jpg`, `settings-devices.jpg` (a placeholder session, not a real account; made-up
+  device names; see the note above them in `facts.toml`).
+- What stops being true: "a download can only be started on the device you're using"; "Pierr checks the account
+  every 5 minutes".
+
 ## 2026-12-05 (0.3.1.1)
 
 - For Pierr for Windows 0.3.1.1, a fix release.

@@ -1,23 +1,23 @@
 # Pierr for Windows' corpus: what is true about it and can be published. The format is synrgs-web's CORPUS.md.
-# Numbers come from the released source (tags v0.2.4, v0.2.5, v0.3.0, v0.3.0.1, v0.3.1 and v0.3.1.1 of SynrgStudio/pierr-windows), the published
+# Numbers come from the released source (tags v0.2.4, v0.2.5, v0.3.0, v0.3.0.1, v0.3.1, v0.3.1.1 and v0.4.0 of SynrgStudio/pierr-windows), the published
 # release, or the measurements in docs/DEVELOPMENT.md; each says which. The counts (texts, lines, files, tests) are
 # still those of 0.2.4.
 
 [project]
 name = "Pierr for Windows"
 short_name = "Pierr"
-version = "0.3.1.1"
+version = "0.4.0"
 released = 2026-12-05
 license = "GPL-3.0-or-later"
 platforms = ["Windows 10 (64-bit)", "Windows 11"]
 language = "C++20 with Qt 6 Quick (QML); libmpv for video; rqbit (Rust) for torrents, as a separate process driven over its HTTP API"
 repo = "https://github.com/SynrgStudio/pierr-windows"
-download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.3.1.1/Pierr-0.3.1.1.msi"
+download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.4.0/Pierr-0.4.0.msi"
 releases = "https://github.com/SynrgStudio/pierr-android/releases"
-release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.3.1.1"
+release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.4.0"
 site = "https://pierr.synrgs.tech"
 status = "early releases (0.2.4, 2026-12-02, was the first public one); an unsigned MSI on GitHub Releases (published next to the Android APKs, never marked latest), not on any store"
-installer_sha256 = "cf48aba7657f024af4cfc149f46f8e0065b95b86222c35957c1681b93c02a554"
+installer_sha256 = "64da107c8a4ef57f65058fb9f1b079e4097a51b5ce69146462f1596e2bf1436e"
 
 # The machine the measurements below were taken on (docs/DEVELOPMENT.md, "Measurements").
 [bench_machine]
@@ -38,10 +38,10 @@ icon = "icon.svg"
 # ---------------------------------------------------------------- the release
 
 [facts.installer_mb]
-value = 63.9
+value = 64.0
 unit = "MB"
-what = "size of the 0.3.1.1 installer as published (63,930,368 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
-source = "GitHub release windows-v0.3.1.1 of SynrgStudio/pierr-android, asset Pierr-0.3.1.1.msi (SHA-256 cf48aba7657f024af4cfc149f46f8e0065b95b86222c35957c1681b93c02a554)"
+what = "size of the 0.4.0 installer as published (63,975,424 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
+source = "GitHub release windows-v0.4.0 of SynrgStudio/pierr-android, asset Pierr-0.4.0.msi (SHA-256 64da107c8a4ef57f65058fb9f1b079e4097a51b5ce69146462f1596e2bf1436e)"
 date = 2026-12-05
 
 [facts.languages]
@@ -223,6 +223,22 @@ what = "about how much CPU 720p playback takes with mpv's hardware decoding on N
 source = "docs/DEVELOPMENT.md, mpv"
 date = 2026-11-28
 
+# ---------------------------------------------------------------- behavior added in 0.4.0 (from the source)
+
+[facts.device_shown_days]
+value = 60
+unit = "days"
+what = "how long a device not seen on the account stays in the \"Download on\" menu"
+source = "src/stremio/Devices.h (ShownMs) at v0.4.0"
+date = 2026-12-05
+
+[facts.send_window_days]
+value = 7
+unit = "days"
+what = "how long a download sent to another device waits to be started there; an older request is dropped"
+source = "src/stremio/Devices.h (SendWindowMs) at v0.4.0"
+date = 2026-12-05
+
 # ---------------------------------------------------------------- behavior added in 0.3.1 (from the source)
 
 [facts.rest_margin_pct]
@@ -293,10 +309,10 @@ source = "stremio/Handoff.h (WindowMs) at v0.2.5"
 date = 2026-12-03
 
 [facts.handoff_check_min]
-value = 5
+value = 1
 unit = "minutes"
-what = "how often Pierr checks the Stremio account for something left on another device while it runs (the first check 20 s after it starts), in the window or the notification area"
-source = "app/App.cpp (m_handoffCheck) at v0.2.5"
+what = "how often Pierr checks the Stremio account, while it runs (the first check 20 s after it starts), in the window or the notification area, for something left on another device and (since 0.4.0) downloads sent from one; every 5 minutes before 0.4.0. It asks when the library last changed (a few bytes) and pulls only on a change"
+source = "app/App.cpp (m_handoffCheck) at v0.2.5 and v0.4.0"
 date = 2026-12-03
 
 [facts.dht_wait_s]
@@ -613,3 +629,16 @@ what = "the stream panel over Sintel's page with live seed counts: a torrent lis
 [media.player_no_peers]
 file = "player-no-peers.jpg"
 what = "the player on a torrent nobody shares: \"Nobody seems to be sharing this\" after 20 seconds, with Keep waiting and Try another stream"
+
+# Added on 2026-12-05, from 0.4.0 at the same window size, on the hidden desktop with the tour's data folder: a build
+# of the 0.4.0 source with a temporary tour script, the "Open Movies" addon (127.0.0.1) and a placeholder session in
+# the tour's data (not a real account: the address is you@example.com and nothing reached Stremio). The devices in
+# the menu are made-up names given by the tour (`DetailScreen.devicesForTour`), as are the device's own name.
+
+[media.streams_download_on]
+file = "streams-download-on.jpg"
+what = "the stream panel over Tears of Steel with a stream's download button open: \"Download on\" This computer, Pixel 7 or Office laptop"
+
+[media.settings_devices]
+file = "settings-devices.jpg"
+what = "Settings: the Stremio account section with \"Take downloads from your other devices\" and this device's name (Living room PC)"

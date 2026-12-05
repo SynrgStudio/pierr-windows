@@ -1,7 +1,7 @@
 ---
 title: Pierr for Windows and Pierr for Android
 status: stable
-updated: 2026-12-03
+updated: 2026-12-05
 ---
 
 Pierr for Windows is the Windows version of Pierr for Android (`SynrgStudio/pierr-android`). Two separate apps,
@@ -24,6 +24,10 @@ one product.
 - **Keep watching on another device** (Windows 0.2.5, Android 0.11.0): what was stopped on one is offered on the
   other, with the same stream, through the Stremio account's library (`player.md`). Both read and write the same
   hidden record for the stream, so a phone and a PC hand over to each other either way.
+- **Download on another device** (Windows 0.4.0, Android 0.14.0): a stream's download button can send it to another
+  device of the account, which starts it on its next look at the account (`player.md`). The same hidden records on
+  both, so a phone sends to a PC and the other way around. One difference: a PC starts it on its own; a phone with
+  Pierr closed shows a notification to tap, since Android doesn't let an app start a download from the background.
 - **Live seed counts, Try another stream and the tracker list** (Windows 0.3.0, Android 0.12.0): the same tracker
   scrape, the same 20 s wait before offering another stream, the same rules to choose it, and the same list of
   public trackers (`streams-and-torrents.md`).

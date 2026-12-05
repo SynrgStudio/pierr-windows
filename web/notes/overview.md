@@ -35,6 +35,8 @@ Pictures: `home.jpg`, `title-movie.jpg`, `title-series.jpg`, `person.jpg`, `sear
 - **Play on a TV:** Chromecasts (Google TV too) and DLNA TVs on the same network (`cast.md`).
 - **Keep watching on another device:** stop on the phone and continue on the PC, or the other way around, with
   the same stream; a card on Home and a Windows notification offer it (`player.md`).
+- **Download on another device:** a stream's download button can start the download on your phone or another
+  computer with Pierr instead, through your Stremio account (`player.md`).
 - **Continue tab:** what you're halfway through, new episodes of the series you follow and what's coming soon. A
   Windows notification when a followed series gets a new episode.
 - **Downloads** to watch offline: one episode or movie, a whole season, or smart downloads that keep the next
@@ -73,5 +75,5 @@ window, mouse and keyboard, a player that starts quickly, and the same library a
 
 ## Status
 
-0.2.4 (2026-12-02) was the first public release, 0.2.5 followed the next day, 0.3.0 and 0.3.0.1 on 2026-12-04, and 0.3.1 and 0.3.1.1 on 2026-12-05: an unsigned MSI on GitHub Releases, published in the Android repository's
+0.2.4 (2026-12-02) was the first public release, 0.2.5 followed the next day, 0.3.0 and 0.3.0.1 on 2026-12-04, 0.3.1, 0.3.1.1 and 0.4.0 on 2026-12-05: an unsigned MSI on GitHub Releases, published in the Android repository's
 releases (`[project].releases`) and never marked "latest". It is not on the Microsoft Store or any other store.

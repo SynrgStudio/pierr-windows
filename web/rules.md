@@ -52,14 +52,15 @@ These rules come before everything else in this corpus.
    - "Where to watch" data is JustWatch's, through TMDB: wherever the page shows or describes it, it says so.
    *Why: licenses and honesty about the pictures.*
 
-8. **Only what 0.3.1.1 has.** Nothing that isn't in a published release is announced or shown. In particular:
-   AniList sync (the section exists but 0.3.1.1 can't connect), the reader on Android, a signed installer, a Store
+8. **Only what 0.4.0 has.** Nothing that isn't in a published release is announced or shown. In particular:
+   AniList sync (the section exists but 0.4.0 can't connect), the reader on Android, a signed installer, a Store
    listing, ARM or 32-bit builds.
    *Why: someone who installs the app from the page must find what the page shows.*
 
 9. **No personal data.** No account emails, device or TV names, IP addresses other than 127.0.0.1, user names or
    disk paths of a real machine. Generic install locations (`%LOCALAPPDATA%\Pierr`, `%APPDATA%\Pierr`) are fine.
-   The pictures were taken with no Stremio account signed in, in the tour's own data folder; pictures that showed
+   The pictures were taken with no Stremio account signed in, in the tour's own data folder (the two of 0.4.0's
+   "Download on" with a placeholder session, you@example.com, and made-up device names); pictures that showed
    a folder path (the Read tab's folder list, a series' folder, the download folder in Settings) were left out.
    *Why: privacy.*
 

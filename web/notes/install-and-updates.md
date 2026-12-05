@@ -6,7 +6,7 @@ updated: 2026-12-05
 
 ## Installing
 
-- Download `Pierr-0.3.1.1.msi` (`[project].download`, `installer_mb` MB) and run it. Windows 10 or 11, 64-bit.
+- Download `Pierr-0.4.0.msi` (`[project].download`, `installer_mb` MB) and run it. Windows 10 or 11, 64-bit.
 - The Windows installers are published in the releases of the Android app's repository
   (`SynrgStudio/pierr-android`, tags `windows-v<version>`), next to the Android APKs. They are never marked
   "latest": the Android app's updater and the page's Android download button read `releases/latest`.
@@ -15,8 +15,8 @@ updated: 2026-12-05
   when the install is done (not after a silent `/qn` install).
 - **Unsigned:** the installer has no code-signing certificate, so Windows SmartScreen may warn before it runs
   ("More info" → "Run anyway"). The SHA-256 of each installer is in the release notes and in GitHub's asset
-  digest (`[project].installer_sha256` for 0.3.1.1), so a download can be checked before running it:
-  `Get-FileHash Pierr-0.3.1.1.msi`.
+  digest (`[project].installer_sha256` for 0.4.0), so a download can be checked before running it:
+  `Get-FileHash Pierr-0.4.0.msi`.
 - Built with WiX 5. It carries the program, Qt, libmpv, rqbit, the Visual C++ runtime, `LICENSE.txt` and
   `NOTICE.txt` (each bundled component's license and where its source is).
 

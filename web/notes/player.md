@@ -120,3 +120,27 @@ account's library records.
   with its addon's name and title) goes in a separate hidden record of the same library, which Stremio doesn't
   show. The other device continues from the same stream without asking; Pierr for Android reads and writes the
   same record. Files from the PC's disk are not shared.
+
+## Download on another device
+
+Pictures: `streams-download-on.jpg`, `settings-devices.jpg`.
+
+Since 0.4.0, a stream can be downloaded on another device signed in to the same account (a phone with Pierr for
+Android 0.14.0, or another computer with Pierr for Windows 0.4.0), from the PC and the other way around. Like Keep
+watching, there is no server of Pierr's own: the request is a hidden record in the account's library.
+
+- **Choosing:** when the account has other devices, a stream's download button opens a menu: "Download on" this
+  computer, or one of the others by name (a phone or computer icon). With no other devices it downloads here, as
+  before.
+- **Arriving on the PC:** Pierr starts it on its next look at the account (every `handoff_check_min` minutes while
+  it runs, in the window or the notification area) and shows a Windows notification with what came in and from
+  which device. With Pierr closed, it starts the next time Pierr opens. A request older than `send_window_days`
+  days is not started.
+- **Arriving on a phone:** within a minute with Pierr open there, or at its background check (about every 15
+  minutes); with Pierr closed, Android only lets it start from a notification the user taps.
+- **The devices:** each install writes a card in the account (a name, phone or computer, and when it was last
+  seen), at most once a day or when its name or switch changes. Devices not seen for `device_shown_days` days drop
+  out of the menu. The PC's name is the computer's own until changed in Settings → Stremio account, where **Take
+  downloads from your other devices** (on by default) also takes it out of the others' menus.
+- **What travels:** the title, the episode and the stream (a torrent or a link), not files from the PC's disk. The
+  download goes to the receiving device's own folder, with its own settings.
