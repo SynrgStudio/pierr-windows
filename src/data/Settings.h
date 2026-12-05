@@ -62,6 +62,9 @@ struct Settings
     Q_PROPERTY(bool handoffAlerts MEMBER handoffAlerts)
     Q_PROPERTY(qint64 libraryChangeSeen MEMBER libraryChangeSeen)
     Q_PROPERTY(QString handoffNotified MEMBER handoffNotified)
+    Q_PROPERTY(QString deviceId MEMBER deviceId)
+    Q_PROPERTY(QString deviceName MEMBER deviceName)
+    Q_PROPERTY(bool receiveDownloads MEMBER receiveDownloads)
     Q_PROPERTY(bool checkUpdates MEMBER checkUpdates)
     Q_PROPERTY(QString dismissedUpdate MEMBER dismissedUpdate)
     Q_PROPERTY(QString audioLanguage MEMBER audioLanguage)
@@ -111,6 +114,12 @@ public:
     qint64 libraryChangeSeen = 0;
     /** The handoff already notified ("<key>@<updatedAt>"), so each one is announced once. */
     QString handoffNotified;
+    /** This install among the account's devices ("Download on…", stremio/Devices.h); made on first use. */
+    QString deviceId = QStringLiteral("");
+    /** The name the account's other devices show for this one; "" is the computer's own name. */
+    QString deviceName = QStringLiteral("");
+    /** Downloads sent from the account's other devices start here. */
+    bool receiveDownloads = true;
     /** Look for new versions when the app opens. */
     bool checkUpdates = true;
     /** The version whose offer got "Not now". */

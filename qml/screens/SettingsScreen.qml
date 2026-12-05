@@ -59,6 +59,32 @@ Item {
                             PillButton { text: S.t(sm.busy ? "settings_syncing" : "settings_sync"); icon: "refresh"; primary: true; enabled: !sm.busy; onClicked: sm.sync() }
                             PillButton { text: S.t("settings_sign_out"); onClicked: sm.signOut() }
                         }
+                        // "Download on…": how this computer shows up on the account's other devices.
+                        Toggle {
+                            title: S.t("settings_receive_downloads")
+                            hint: S.t("settings_receive_downloads_hint")
+                            checked: screen.s.receiveDownloads
+                            onToggled: on => { screen.set("receiveDownloads", on); App.devices.announce() }
+                        }
+                        Column {
+                            visible: screen.s.receiveDownloads
+                            width: parent.width
+                            spacing: 4
+                            FieldLabel { text: S.t("settings_device_name") }
+                            TextBox {
+                                id: deviceName
+                                width: parent.width
+                                placeholder: App.devices.defaultName
+                                text: screen.s.deviceName
+                            }
+                            Connections {
+                                target: deviceName.input
+                                function onTextEdited() {
+                                    screen.set("deviceName", deviceName.text.trim())
+                                    App.devices.announce()
+                                }
+                            }
+                        }
                     }
                     Column {
                         width: parent.width

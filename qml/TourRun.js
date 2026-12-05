@@ -47,8 +47,19 @@ function start(win, Nav, Bench, timer) {
     run(() => Bench.click(win.width - 620 + 177, 109))
     wait(800)
     shot("streams-1080p")
-    // An empty spot of the panel: it must stay open too.
-    run(() => Bench.click(win.width - 300, win.height - 40))
+    // A source's download button with other devices on the account: "Download on…". A click
+    // anywhere else closes the menu.
+    run(() => Nav.shell.topScreen().devicesForTour([
+        { id: "a", name: "Pixel 8", platform: "android", computer: false },
+        { id: "b", name: "Living room PC", platform: "windows", computer: true },
+    ]))
+    wait(400)
+    run(() => { at = Bench.center("streamDownload", Nav.shell.topScreen()); if (at.x >= 0) Bench.click(at.x, at.y) })
+    wait(700)
+    shot("streams-download-on")
+    // An empty spot of the panel (right of the filters; lower down there may be sources, and a
+    // click there plays one): it closes the menu and the panel stays open.
+    run(() => Bench.click(win.width - 60, 109))
     wait(800)
     shot("streams-empty-click")
     run(() => Nav.back())

@@ -227,5 +227,7 @@
     <string name="handoff_channel">Keep watching here</string>
     <string name="handoff_channel_description">When you stop something on another device with the same Stremio account</string>
     <string name="handoff_notification_title">Keep watching here?</string>
+    <string name="settings_receive_downloads">Take downloads from your other devices</string>
+    <string name="settings_device_name">This device's name</string>
     <string name="settings_handoff_toggle">Tell me when I can keep watching here</string>
 </resources>

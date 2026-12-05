@@ -450,7 +450,11 @@ Item {
         }
     }
 
+    // --tour: "Download on…" without an account, with made-up devices.
+    function devicesForTour(list) { streamsPanel.devices = list }
+
     StreamsPanel {
+        id: streamsPanel
         anchors.fill: parent
         ui: dm.streams
         title: screen.details ? screen.details.item.title : ""
@@ -462,6 +466,8 @@ Item {
             dm.download(dm.streams.target, saved)
             Nav.toast(S.t("detail_downloading_toast"))
         }
+        devices: App.devices.others
+        onSendTo: (device, saved) => dm.sendDownload(device, dm.streams.target, saved)
         onDismiss: dm.closeStreams()
         onCancelAuto: dm.cancelAuto()
         onPick: saved => dm.pick(dm.streams.target, saved)

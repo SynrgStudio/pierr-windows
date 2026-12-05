@@ -20,6 +20,7 @@ class SettingsRepository;
 class ProgressRepository;
 class WatchlistRepository;
 class Metadata;
+class DeviceLink;
 
 /**
  * Keeps "Continue watching" and "My list" in step with the Stremio account's library, the same one
@@ -48,6 +49,8 @@ public:
         WatchlistRepository *watchlist, Metadata *meta, QObject *parent = nullptr);
 
     bool syncing() const { return m_syncing; }
+    /** "Download on…": each pull also hands it the library (the devices, downloads sent here). */
+    void setDevices(DeviceLink *devices) { m_devices = devices; }
 
     /** On app start or return: at most once a minute, errors stay quiet (offline is normal). */
     void pullInBackground();
@@ -88,6 +91,7 @@ private:
     ProgressRepository *m_progress;
     WatchlistRepository *m_watchlist;
     Metadata *m_meta;
+    DeviceLink *m_devices = nullptr;
     Async::Mutex m_pullLock;
     /** Watched marks read, change and write a whole library item: one at a time. */
     Async::Mutex m_marksLock;

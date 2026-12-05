@@ -306,9 +306,12 @@ int main(int argc, char *argv[])
     }
     Native::warmUpGpu();
     Native::setAppId();
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i) {
         // Measuring and the tour play videos: they keep that out of the user's progress and lists.
         if (QByteArray(argv[i]) == "--bench" || QByteArray(argv[i]) == "--tour") qputenv("PIERR_DATA", QByteArray("Pierr-") + (argv[i] + 2));
+        // And out of the speakers: they run unattended on a hidden desktop, whose sound still plays.
+        if (QByteArray(argv[i]) == "--tour") qputenv("PIERR_SILENT", "1");
+    }
     qInstallMessageHandler(logToFile);
     // mpv draws through OpenGL into the scene.
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);

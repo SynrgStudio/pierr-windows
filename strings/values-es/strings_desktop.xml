@@ -29,7 +29,9 @@
     <string name="settings_backup_failed">Ese archivo no es una copia de Pierr</string>
     <string name="stats_time">vistas en Pierr</string>
     <string name="continue_empty_text">Lo que empieces a ver aparece acá, también lo que mires en Stremio o en el celular. Los episodios nuevos de tus series también.</string>
-    <string name="settings_handoff_note">Cuando dejás algo a medias en otro dispositivo con la misma cuenta de Stremio (Pierr en el celular, Stremio). Se revisa cada 5 minutos mientras Pierr está abierto, también en el área de notificaciones.</string>
+    <string name="settings_handoff_note">Cuando dejás algo a medias en otro dispositivo con la misma cuenta de Stremio (Pierr en el celular, Stremio). Se revisa cada minuto mientras Pierr está abierto, también en el área de notificaciones.</string>
     <string name="stats_note">El tiempo se cuenta en esta computadora desde que instalaste Pierr. Las películas y episodios terminados también incluyen lo que viste en Stremio.</string>
     <string name="streams_download_offline">Está en esta computadora: no necesita internet</string>
+    <string name="devices_this_one">Esta computadora</string>
+    <string name="settings_receive_downloads_hint">Pierr en tu celular u otra computadora con esta cuenta puede mandar una descarga acá desde su lista de fuentes ("Descargar en…"). Empieza en menos de un minuto mientras Pierr está abierto, también en el área de notificaciones.</string>
 </resources>

@@ -56,8 +56,6 @@ QString Handoff::clock(qint64 ms)
 }
 
 namespace SharedStream {
-namespace {
-// SavedStream as the Android app writes it (kotlinx): empty fields left out.
 QJsonObject toJson(const SavedStream &s)
 {
     QJsonObject o;
@@ -87,7 +85,6 @@ SavedStream fromJson(const QJsonObject &o)
     s.label = o["label"].toString();
     s.bingeGroup = o["bingeGroup"].toString();
     return s;
-}
 }
 
 bool shareable(const std::optional<SavedStream> &stream)

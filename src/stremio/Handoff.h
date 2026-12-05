@@ -48,4 +48,7 @@ bool shareable(const std::optional<SavedStream> &stream);
 QJsonObject item(const QString &imdb, const QString &videoId, const SavedStream &stream, const QString &nowIso);
 /** From the library's items: imdb id -> (video id, source). */
 QHash<QString, QPair<QString, SavedStream>> read(const QList<QJsonObject> &items);
+/** A source as the Android app writes it (kotlinx): empty fields left out. Also for Devices. */
+QJsonObject toJson(const SavedStream &stream);
+SavedStream fromJson(const QJsonObject &o);
 }

@@ -55,6 +55,7 @@ App::App(QObject *parent)
     , m_torrents(new TorrentEngine(this))
     , m_trackers(std::make_unique<TrackerScrape>())
     , m_downloads(new Downloads(m_settings, m_progress, m_addons.get(), m_torrents, this))
+    , m_devices(new DeviceLink(m_account.get(), m_settings, m_downloads, this))
     , m_autoDownloads(std::make_unique<AutoDownloads>(m_downloads, m_addons.get(), m_meta.get(), m_settings, m_torrents))
     , m_episodes(new EpisodeCalendar(m_addons.get(), m_meta.get(), m_progress, m_watchlist, m_sync, this))
     , m_reading(new ReadingRepository(this))
@@ -66,6 +67,8 @@ App::App(QObject *parent)
     connect(m_settings, &SettingsRepository::changed, this, [this] { Strings::instance().setLanguage(m_settings->current().appLanguage); });
     Strings::instance().setLanguage(m_settings->current().appLanguage);
     connect(m_progress, &ProgressRepository::changed, this, &App::handoffChanged);
+    m_sync->setDevices(m_devices);
+    connect(m_devices, &DeviceLink::received, this, &App::announceReceived);
 }
 
 namespace {
@@ -122,9 +125,11 @@ QCoro::Task<void> App::checkEpisodes()
 
 QCoro::Task<void> App::checkHandoff()
 {
-    // "Keep watching here": asks the account whether its library changed, pulls only then, and
-    // announces what was left part-way on another device, once.
-    if (m_checkingHandoff || m_settings->current().stremioAuthKey.isEmpty() || !m_settings->current().handoffAlerts) co_return;
+    // Asks the account whether its library changed and pulls only then: downloads sent from
+    // another device start (DeviceLink), and "Keep watching here" announces what was left
+    // part-way on another device, once.
+    const Settings &s = m_settings->current();
+    if (m_checkingHandoff || s.stremioAuthKey.isEmpty() || !(s.handoffAlerts || s.receiveDownloads)) co_return;
     m_checkingHandoff = true;
     QPointer<App> self(this);
     try {
@@ -191,6 +196,21 @@ void App::announceFinished(const QString &downloadId)
     Q_EMIT notify(Strings::get("notif_ready_title"), label, {{"screen", "Downloads"}});
 }
 
+void App::announceReceived(const QList<DownloadItem> &items, const QString &from)
+{
+    // "Download on…" from another device: it is already downloading here.
+    QStringList labels;
+    for (const DownloadItem &item : items) {
+        QString label = item.title;
+        if (item.season.isValid() && item.episode.isValid())
+            label += " · " + Strings::get("common_episode_code", {item.season.toString(), item.episode.toString()});
+        labels.append(label);
+    }
+    const QString title = items.size() == 1 ? Strings::get("devices_received_title", {from})
+                                            : Strings::plural("devices_received_many", int(items.size()), {QString::number(items.size()), from});
+    Q_EMIT notify(title, labels.join(", "), {{"screen", "Downloads"}});
+}
+
 App::~App() = default;
 
 QString App::version() const { return QStringLiteral(PIERR_VERSION); }
@@ -221,9 +241,10 @@ void App::startBackgroundWork()
     connect(m_chapterCheck, &QTimer::timeout, this, [this] { Async::launch([this] { return checkChapters(); }); });
     m_chapterCheck->start();
     QTimer::singleShot(180'000, this, [this] { Async::launch([this] { return checkChapters(); }); });
-    // Something left part-way on another device: soon after the start's pull, then every five minutes.
+    // The account (something left part-way on another device, downloads sent here): soon after the
+    // start's pull, then every minute. It asks datastoreMeta (a few bytes) and pulls only on a change.
     m_handoffCheck = new QTimer(this);
-    m_handoffCheck->setInterval(5 * 60'000);
+    m_handoffCheck->setInterval(60'000);
     connect(m_handoffCheck, &QTimer::timeout, this, [this] { Async::launch([this] { return checkHandoff(); }); });
     m_handoffCheck->start();
     QTimer::singleShot(20'000, this, [this] { Async::launch([this] { return checkHandoff(); }); });

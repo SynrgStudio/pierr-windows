@@ -53,6 +53,9 @@ std::optional<Backup::Result> Backup::importFrom(const QString &path, SettingsRe
             // The interface language and the download folder belong to this computer.
             merged.appLanguage = current.appLanguage;
             merged.downloadFolder = current.downloadFolder;
+            // So does its place among the account's devices (a phone's backup must not take it).
+            merged.deviceId = current.deviceId;
+            merged.deviceName = current.deviceName;
             current = merged;
         });
     }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ComicLibrary.h"
+#include "DeviceLink.h"
 #include "Downloads.h"
 #include "EpisodeCalendar.h"
 #include "Models.h"
@@ -46,6 +47,8 @@ class App : public QObject
     Q_PROPERTY(Downloads *downloads READ downloads CONSTANT)
     Q_PROPERTY(EpisodeCalendar *episodes READ episodes CONSTANT)
     Q_PROPERTY(StremioSync *sync READ sync CONSTANT)
+    /** "Download on…": the account's other devices. */
+    Q_PROPERTY(DeviceLink *devices READ devices CONSTANT)
     Q_PROPERTY(ReadingRepository *reading READ reading CONSTANT)
     Q_PROPERTY(ComicLibrary *comics READ comics CONSTANT)
     Q_PROPERTY(SuwayomiEngine *suwayomi READ suwayomi CONSTANT)
@@ -79,6 +82,7 @@ public:
     Tracking *tracking() const { return m_tracking; }
     bool torrentsAvailable() const;
     Downloads *downloads() const { return m_downloads; }
+    DeviceLink *devices() const { return m_devices; }
     AutoDownloads &autoDownloads() { return *m_autoDownloads; }
     EpisodeCalendar *episodes() const { return m_episodes; }
     /** What runs once the window is up: default addons, the Stremio pull, unfinished downloads. */
@@ -150,6 +154,7 @@ private:
     TorrentEngine *m_torrents;
     std::unique_ptr<TrackerScrape> m_trackers;
     Downloads *m_downloads;
+    DeviceLink *m_devices;
     std::unique_ptr<AutoDownloads> m_autoDownloads;
     EpisodeCalendar *m_episodes;
     ReadingRepository *m_reading;
@@ -168,6 +173,7 @@ private:
     QCoro::Task<void> checkChapters();
     QCoro::Task<void> checkHandoff();
     void announceFinished(const QString &downloadId);
+    void announceReceived(const QList<DownloadItem> &items, const QString &from);
     void applyStartWithWindows();
 };
 

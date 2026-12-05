@@ -207,5 +207,7 @@
     <string name="handoff_channel">Seguir viendo acá</string>
     <string name="handoff_channel_description">Cuando dejás algo a medias en otro dispositivo con la misma cuenta de Stremio</string>
     <string name="handoff_notification_title">¿Seguís viendo acá?</string>
+    <string name="settings_receive_downloads">Recibir descargas de tus otros dispositivos</string>
+    <string name="settings_device_name">Nombre de este dispositivo</string>
     <string name="settings_handoff_toggle">Avisarme cuando puedo seguir viendo acá</string>
 </resources>

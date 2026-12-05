@@ -8,11 +8,16 @@ Rectangle {
     // The trackers' count right now ({seeders, leechers}), or null when none answered.
     property var live: null
     property bool torrentsReady: false
+    // Other devices of the account can take it ("Download on…"): the button shows even when this
+    // computer can't download it itself.
+    property bool canSend: false
     signal clicked()
-    signal downloadClicked()
+    // [button] is where a menu opens from.
+    signal downloadClicked(var button)
     signal rested()
 
     readonly property bool usable: option.kind === "Direct" || (option.kind === "Torrent" && torrentsReady)
+    readonly property bool downloadable: usable || (canSend && option.kind !== "External")
     height: content.implicitHeight + 24
     radius: 14
     color: hover.hovered && usable ? Theme.surfaceHighest : Theme.surfaceHigh
@@ -43,7 +48,7 @@ Rectangle {
             }
         }
         Column {
-            width: parent.width - 58 - 12 - (card.usable ? 52 : 0)
+            width: parent.width - 58 - 12 - (card.downloadable ? 52 : 0)
             spacing: 6
             Label { width: parent.width; text: card.option.title; style: Theme.bodyMedium; wrapMode: Text.WrapAnywhere; maximumLineCount: 2 }
             Flow {
@@ -92,14 +97,17 @@ Rectangle {
             }
         }
         Rectangle {
-            visible: card.usable
+            id: downloadButton
+            // For --tour, only when it shows (a click on a hidden one lands on the card and plays it).
+            objectName: card.downloadable ? "streamDownload" : ""
+            visible: card.downloadable
             width: 40
             height: 40
             radius: 20
             color: downloadHover.hovered ? "#29FFFFFF" : "transparent"
             Icon { anchors.centerIn: parent; name: "download"; size: 22; color: Theme.textDim }
             HoverHandler { id: downloadHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: card.downloadClicked() }
+            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: card.downloadClicked(downloadButton) }
         }
     }
     HoverHandler { id: hover; cursorShape: card.usable ? Qt.PointingHandCursor : Qt.ArrowCursor }

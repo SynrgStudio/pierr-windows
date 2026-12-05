@@ -48,6 +48,13 @@
         <item quantity="one">%1$d download</item>
         <item quantity="other">%1$d downloads</item>
     </plurals>
+    <string name="devices_channel">Sent from your devices</string>
+    <string name="devices_received_title">%1$s sent you a download</string>
+    <plurals name="devices_received_many">
+        <item quantity="one">%2$s sent you %1$d download</item>
+        <item quantity="other">%2$s sent you %1$d downloads</item>
+    </plurals>
+    <string name="devices_received_tap">Tap to start downloading</string>
 
     <!-- New episode notifications -->
     <string name="alerts_channel_description">When an episode comes out for a series on your list or one you're watching</string>

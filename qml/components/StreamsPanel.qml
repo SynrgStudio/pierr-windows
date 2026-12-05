@@ -8,9 +8,13 @@ Item {
     property string title
     property var downloaded
     property bool torrentsReady: false
+    // The account's other devices ([{id, name, computer}]): with any, the download button asks
+    // where ("Download on…").
+    property var devices: []
     signal warm(var saved)
     signal playDownloaded(var item)
     signal download(var saved)
+    signal sendTo(var device, var saved)
     signal dismiss()
     signal cancelAuto()
     signal pick(var saved)
@@ -40,7 +44,7 @@ Item {
             warm(resume.lastStream)
         }
     }
-    onOpenChanged: if (!open) { warmed = ""; filter = "all" }
+    onOpenChanged: if (!open) { warmed = ""; filter = "all"; sendMenu.close() }
     property string warmed: ""
 
     Rectangle {
@@ -197,8 +201,12 @@ Item {
                             option: modelData
                             live: panel.ui && panel.ui.swarms && modelData.saved.infoHash ? panel.ui.swarms[modelData.saved.infoHash] || null : null
                             torrentsReady: panel.torrentsReady
+                            canSend: panel.devices.length > 0
                             onClicked: panel.pick(modelData.saved)
-                            onDownloadClicked: panel.download(modelData.saved)
+                            onDownloadClicked: button => {
+                                if (panel.devices.length === 0) panel.download(modelData.saved)
+                                else sendMenu.openAt(button, modelData.saved, usable)
+                            }
                             onRested: if (modelData.kind === "Torrent" && usable) panel.warm(modelData.saved)
                         }
                     }
@@ -207,7 +215,86 @@ Item {
         }
     }
 
-    Shortcut { enabled: panel.open; sequence: "Esc"; onActivated: panel.dismiss() }
+    // "Download on…": this computer (when it can) or one of the account's other devices.
+    Item {
+        anchors.fill: parent
+        visible: sendMenu.visible
+        z: 60
+        // A MouseArea, not a handler: it keeps the click from reaching what is under it too.
+        MouseArea { anchors.fill: parent; onClicked: sendMenu.close(); onWheel: sendMenu.close() }
+    }
+    Rectangle {
+        id: sendMenu
+        property var saved: null
+        property bool here: false
+        function openAt(button, saved, here) {
+            sendMenu.saved = saved
+            sendMenu.here = here
+            const p = button.mapToItem(panel, button.width, button.height)
+            x = Math.max(8, Math.min(p.x - width, panel.width - width - 8))
+            y = p.y + height + 8 > panel.height ? Math.max(8, p.y - button.height - height) : p.y + 4
+            visible = true
+        }
+        function close() { visible = false }
+        visible: false
+        z: 61
+        // As wide as the longest item, so no language's text touches the edge.
+        width: Math.max(220, sendColumn.widest + 12)
+        height: sendColumn.implicitHeight + 12
+        radius: 12
+        color: Theme.surfaceHigh
+        border.color: Theme.outline
+        Column {
+            id: sendColumn
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+            readonly property real widest: {
+                let w = Math.max(heading.implicitWidth + 20, hereItem.visible ? hereItem.implicitWidth : 0)
+                for (let i = 0; i < deviceItems.count; i++) w = Math.max(w, deviceItems.itemAt(i) ? deviceItems.itemAt(i).implicitWidth : 0)
+                return w
+            }
+            Label { id: heading; x: 10; height: 30; verticalAlignment: Text.AlignVCenter; text: S.t("devices_download_on"); style: Theme.labelMedium; color: Theme.textFaint }
+            SendItem {
+                id: hereItem
+                visible: sendMenu.here
+                icon: "computer"
+                text: S.t("devices_this_one")
+                onClicked: { sendMenu.close(); panel.download(sendMenu.saved) }
+            }
+            Repeater {
+                id: deviceItems
+                model: panel.devices
+                delegate: SendItem {
+                    required property var modelData
+                    icon: modelData.computer ? "computer" : "phone"
+                    text: modelData.name
+                    onClicked: { sendMenu.close(); panel.sendTo(modelData, sendMenu.saved) }
+                }
+            }
+        }
+    }
+
+    Shortcut { enabled: panel.open; sequence: "Esc"; onActivated: sendMenu.visible ? sendMenu.close() : panel.dismiss() }
+
+    component SendItem: Rectangle {
+        id: item
+        property string icon
+        property string text
+        signal clicked()
+        width: parent ? parent.width : 240
+        implicitWidth: itemRow.implicitWidth + 26
+        height: 40
+        radius: 8
+        color: itemHover.hovered ? "#14FFFFFF" : "transparent"
+        Row {
+            id: itemRow
+            anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+            spacing: 10
+            Icon { name: item.icon; size: 20; anchors.verticalCenter: parent.verticalCenter }
+            Label { text: item.text; style: Theme.bodyMedium; anchors.verticalCenter: parent.verticalCenter }
+        }
+        HoverHandler { id: itemHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: item.clicked() }
+    }
 
     component Highlight: Rectangle {
         id: card

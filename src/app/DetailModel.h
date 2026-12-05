@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AddonRepository.h"
+#include "Downloads.h"
 #include "Models.h"
 #include "PlaybackRequest.h"
 #include "StremioSync.h"
@@ -80,6 +81,9 @@ public:
     Q_INVOKABLE void toggleAlerts();
     Q_INVOKABLE void toggleWatchlist();
     Q_INVOKABLE void download(const QVariantMap &target, const QVariantMap &saved);
+    /** "Download on…" another device of the account ([device] from App.devices.others): it starts
+     *  there on its next look at the account. */
+    Q_INVOKABLE void sendDownload(const QVariantMap &device, const QVariantMap &target, const QVariantMap &saved);
     Q_INVOKABLE void playDownloaded(const QVariantMap &item);
     /** The big button: the movie, or the episode you are on / the next one. */
     Q_INVOKABLE void playMain();
@@ -126,6 +130,9 @@ Q_SIGNALS:
     void message(const QString &text);
 
 private:
+    /** What downloading [saved] for [target] (one of the streams list's) saves. */
+    std::optional<DownloadItem> downloadItem(const QVariantMap &target, const QVariantMap &saved) const;
+
     struct StreamsUi
     {
         StreamTarget target;

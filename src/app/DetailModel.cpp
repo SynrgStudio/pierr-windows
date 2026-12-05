@@ -239,7 +239,30 @@ void DetailModel::toggleWatchlist()
 
 void DetailModel::download(const QVariantMap &targetMap, const QVariantMap &saved)
 {
-    if (!m_details) return;
+    if (const auto item = downloadItem(targetMap, saved)) App::instance().downloads()->add(*item);
+}
+
+void DetailModel::sendDownload(const QVariantMap &device, const QVariantMap &targetMap, const QVariantMap &saved)
+{
+    const auto item = downloadItem(targetMap, saved);
+    if (!item) return;
+    const QString deviceId = device.value("id").toString();
+    const QString name = device.value("name").toString();
+    Async::launch([item = *item, deviceId, name]() -> QCoro::Task<void> {
+        bool sent = true;
+        try {
+            co_await App::instance().devices()->send(deviceId, item);
+        } catch (...) {
+            sent = false;
+        }
+        // Outlives the page: the window's toast.
+        Q_EMIT App::instance().notice(Strings::get(sent ? "devices_sent" : "devices_send_failed", {name}));
+    });
+}
+
+std::optional<DownloadItem> DetailModel::downloadItem(const QVariantMap &targetMap, const QVariantMap &saved) const
+{
+    if (!m_details) return std::nullopt;
     const StreamTarget target = StreamTarget::fromMap(targetMap);
     DownloadItem item;
     item.id = ProgressEntry::makeKey(m_type, m_id, target.season, target.episode);
@@ -254,7 +277,7 @@ void DetailModel::download(const QVariantMap &targetMap, const QVariantMap &save
     item.backdrop = m_details->item.backdropPath;
     item.still = target.still;
     item.stream = fromMap<SavedStream>(saved);
-    App::instance().downloads()->add(item);
+    return item;
 }
 
 void DetailModel::playDownloaded(const QVariantMap &map)

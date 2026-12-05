@@ -1,6 +1,7 @@
 #include "StremioSync.h"
 
 #include "AddonRepository.h"
+#include "DeviceLink.h"
 #include "Handoff.h"
 #include "Json.h"
 #include "Metadata.h"
@@ -237,6 +238,9 @@ QCoro::Task<StremioSync::Result> StremioSync::doPull()
         toPush.append(libraryEntry(r != byKey.constEnd() ? std::optional(r->raw) : std::nullopt, imdb, e.item.type, e.item.title, e.item.posterPath, true));
     }
     co_await m_account->libraryPut(toPush);
+
+    // 5. The account's devices, and downloads sent to this one.
+    if (m_devices) co_await m_devices->onLibrary(raw);
     co_return result;
 }
 

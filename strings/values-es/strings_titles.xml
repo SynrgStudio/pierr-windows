@@ -66,6 +66,9 @@
     </plurals>
     <string name="streams_torrent_no_engine">torrent: falta el motor</string>
     <string name="streams_download">Descargar</string>
+    <string name="devices_download_on">Descargar en</string>
+    <string name="devices_sent">Enviado a %1$s. Empieza ahí la próxima vez que Pierr revise tu cuenta.</string>
+    <string name="devices_send_failed">No se pudo mandar a %1$s. Revisá la conexión.</string>
     <string name="streams_fallback_title">Fuente %1$d</string>
     <string name="streams_error_no_imdb">Este título no tiene ID de IMDb, así que los addons no pueden buscarlo.</string>
     <string name="streams_error_no_addons">No tenés addons de fuentes activos. Agregalos en Ajustes.</string>

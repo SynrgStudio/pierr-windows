@@ -245,12 +245,23 @@ A task starts when it is called. The rules:
   and new chapters of the followed series (every 6 hours). None in `--bench` or `--tour`.
 - **Handoff** (`stremio/Handoff`, `App::checkHandoff`): a pull that brings a position newer than ours
   marks it `elsewhere`; Home and a notification offer the newest from the last 24 h (checked at start
-  and every 5 min, pulling only when `datastoreMeta` moved). Pushes send `lastWatched` = the entry's
+  and every minute, pulling only when `datastoreMeta` moved). Pushes send `lastWatched` = the entry's
   `updatedAt`, or our own plays would come back as "left elsewhere".
   - The source goes along (`SharedStream`, same format as Android's `SharedStream.kt`): Stremio drops
     unknown fields and refuses other collections, so each title gets a hidden library item
     `pierr-stream:<imdb>` (type "other", removed) with the source as JSON in its `name`. Local files
     aren't shared. A test reads what Android writes.
+- **"Download on…"** (`stremio/Devices` has the format and the rules, `stremio/DeviceLink` the account
+  side; same format as Android's `Devices.kt`, and `DevicesTest` reads what Android writes): hidden
+  library items `pierr-device:<id>` (each install's card: name, platform, seen, accepts) and
+  `pierr-send:<device id>:<progress key>` (a download for that device, written back with `done`).
+  `StremioSync::doPull` hands every pull to `DeviceLink::onLibrary`; `App::checkHandoff` pulls every
+  minute while signed in and handoff alerts or "Take downloads…" is on.
+  - Testing it end to end writes to a real account: run a second copy with `PIERR_DATA` set (its own
+    data folder and single-instance lock) and a copy of the signed-in settings. A test card left in
+    the account: write it back with `accepts: false` and nobody lists it.
+  - `--tour` shows the menu with made-up devices (`DetailScreen.devicesForTour`). The tour is always
+    silent (`PIERR_SILENT`, set by `main.cpp`).
 - **"Download the rest"** (Continue's menu; `AutoDownloads::downloadRest`, numbers in
   `downloads/PartialDownload`, the same as Android's): the video's beginning (32 MB or 1%: headers,
   fonts) and from 7% of the file before the position to the end. The middle stays a hole.
