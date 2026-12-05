@@ -1,23 +1,23 @@
 # Pierr for Windows' corpus: what is true about it and can be published. The format is synrgs-web's CORPUS.md.
-# Numbers come from the released source (tags v0.2.4, v0.2.5, v0.3.0 and v0.3.0.1 of SynrgStudio/pierr-windows), the published
+# Numbers come from the released source (tags v0.2.4, v0.2.5, v0.3.0, v0.3.0.1 and v0.3.1 of SynrgStudio/pierr-windows), the published
 # release, or the measurements in docs/DEVELOPMENT.md; each says which. The counts (texts, lines, files, tests) are
 # still those of 0.2.4.
 
 [project]
 name = "Pierr for Windows"
 short_name = "Pierr"
-version = "0.3.0.1"
-released = 2026-12-04
+version = "0.3.1"
+released = 2026-12-05
 license = "GPL-3.0-or-later"
 platforms = ["Windows 10 (64-bit)", "Windows 11"]
 language = "C++20 with Qt 6 Quick (QML); libmpv for video; rqbit (Rust) for torrents, as a separate process driven over its HTTP API"
 repo = "https://github.com/SynrgStudio/pierr-windows"
-download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.3.0.1/Pierr-0.3.0.1.msi"
+download = "https://github.com/SynrgStudio/pierr-android/releases/download/windows-v0.3.1/Pierr-0.3.1.msi"
 releases = "https://github.com/SynrgStudio/pierr-android/releases"
-release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.3.0.1"
+release_page = "https://github.com/SynrgStudio/pierr-android/releases/tag/windows-v0.3.1"
 site = "https://pierr.synrgs.tech"
 status = "early releases (0.2.4, 2026-12-02, was the first public one); an unsigned MSI on GitHub Releases (published next to the Android APKs, never marked latest), not on any store"
-installer_sha256 = "3034573f340e658ed9f08f58d0fb020de07bee6a55cf5acca3a2c790fce74fc8"
+installer_sha256 = "565525705cbf8f4d2119ee8d7c05d314ad3c7625a244f00f3351cc936fc4c993"
 
 # The machine the measurements below were taken on (docs/DEVELOPMENT.md, "Measurements").
 [bench_machine]
@@ -40,9 +40,9 @@ icon = "icon.svg"
 [facts.installer_mb]
 value = 63.9
 unit = "MB"
-what = "size of the 0.3.0.1 installer as published (63,909,888 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
-source = "GitHub release windows-v0.3.0.1 of SynrgStudio/pierr-android, asset Pierr-0.3.0.1.msi (SHA-256 3034573f340e658ed9f08f58d0fb020de07bee6a55cf5acca3a2c790fce74fc8)"
-date = 2026-12-04
+what = "size of the 0.3.1 installer as published (63,942,656 bytes), in decimal MB; it carries Qt, libmpv, rqbit and the Visual C++ runtime"
+source = "GitHub release windows-v0.3.1 of SynrgStudio/pierr-android, asset Pierr-0.3.1.msi (SHA-256 565525705cbf8f4d2119ee8d7c05d314ad3c7625a244f00f3351cc936fc4c993)"
+date = 2026-12-05
 
 [facts.languages]
 value = 3
@@ -222,6 +222,29 @@ unit = "% of one core"
 what = "about how much CPU 720p playback takes with mpv's hardware decoding on NVIDIA (NVDEC, zero-copy through CUDA)"
 source = "docs/DEVELOPMENT.md, mpv"
 date = 2026-11-28
+
+# ---------------------------------------------------------------- behavior added in 0.3.1 (from the source)
+
+[facts.rest_margin_pct]
+value = 7
+unit = "% of the file"
+what = "\"Download the rest\" starts this far before the place where the video was left (the position's place in the file is a guess, since the bitrate varies)"
+source = "downloads/PartialDownload.cpp (kMargin) at v0.3.1"
+date = 2026-12-05
+
+[facts.rest_whole_below_pct]
+value = 10
+unit = "% of the file"
+what = "when the part \"Download the rest\" would leave out is less than this, the whole video downloads instead"
+source = "downloads/PartialDownload.cpp (kMin) at v0.3.1"
+date = 2026-12-05
+
+[facts.rest_head_mb]
+value = 32
+unit = "MiB"
+what = "the beginning of the file a \"Download the rest\" also saves (its headers and fonts, the player needs them; 1% of the file when that is more)"
+source = "downloads/PartialDownload.cpp (kHead) at v0.3.1"
+date = 2026-12-05
 
 # ---------------------------------------------------------------- behavior added in 0.3.0 (from the source)
 

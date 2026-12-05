@@ -1,5 +1,16 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-05 (0.3.1)
+
+- For Pierr for Windows 0.3.1.
+- `facts.toml`: version, date, links, installer size (63.9 MB, unchanged when rounded) and SHA-256; new behavior facts
+  `rest_margin_pct`, `rest_whole_below_pct`, `rest_head_mb`.
+- `overview.md`: "Download the rest" in Continue's menu (only from a little before where it was left, the seek bar's
+  floor, the online fallback); the status line lists 0.3.1.
+- `install-and-updates.md`, `rules.md` (rule 8): 0.3.1.
+- Not in the corpus: the fix for a direct-link download that ran out of disk space (a fix).
+- No picture of the menu yet (`--tour` now takes one, `tour-continue-menu.png`, but with test titles).
+
 ## 2026-12-04 (0.3.0.1)
 
 - For Pierr for Windows 0.3.0.1, a fix: updates no longer get stuck on "Installing…".
