@@ -5,7 +5,8 @@ updated: 2026-12-02
 ---
 
 Pictures: `player.jpg`, `player-controls.jpg`, `player-tracks.jpg`, `player-sound.jpg`,
-`player-second-subtitle.jpg`, `settings.jpg` (subtitle style).
+`player-second-subtitle.jpg`, `settings.jpg` (subtitle style), `home-handoff.jpg` (the "Pick up where you left off"
+card).
 
 ## mpv inside the window
 

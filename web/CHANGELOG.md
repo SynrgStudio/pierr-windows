@@ -1,5 +1,17 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-05 (pictures)
+
+- Five pictures of 0.3.1 in `media/`, taken with the tour's data folder and no account (how, in `facts.toml`'s
+  pictures section): `home-handoff.jpg` (the "Pick up where you left off" card, missing since 0.2.5),
+  `continue-menu.jpg` (Download the rest in Continue's menu, 0.3.1), `downloads-rest.jpg` ("From 6:08 ·
+  Downloaded"), `streams-live-seeds.jpg` (live seed counts, 0.3.0) and `player-no-peers.jpg` (Try another stream,
+  0.3.0).
+- `facts.toml`: a `[media.*]` entry for each. `overview.md`, `player.md`, `streams-and-torrents.md`: their
+  "Pictures:" lines. `rules.md` (rule 7): the new pictures in the Tears of Steel and Sintel credit lists.
+- Still no picture of the handoff notification (a Windows toast, outside the window) or of the player's devices
+  button.
+
 ## 2026-12-05 (0.3.1)
 
 - For Pierr for Windows 0.3.1.

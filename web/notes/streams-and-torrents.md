@@ -4,7 +4,8 @@ status: stable
 updated: 2026-12-02
 ---
 
-Pictures: `streams.jpg`, `settings.jpg` (the addon list).
+Pictures: `streams.jpg`, `settings.jpg` (the addon list), `streams-live-seeds.jpg` (live seed counts),
+`player-no-peers.jpg` (Try another stream).
 
 ## Where streams come from
 

@@ -584,3 +584,31 @@ what = "Home with the interface and the metadata in Spanish"
 [media.spanish_settings]
 file = "spanish-settings.jpg"
 what = "Settings with the interface in Spanish"
+
+# Added on 2026-12-05, from 0.3.1 at the same window size, on the hidden desktop with the tour's data folder and
+# no account: a build of the 0.3.1 source whose only change was a temporary tour script (and a name on the stream
+# card for it to click), with progress, a download and the "Open Movies" addon (127.0.0.1) put in the tour's data.
+# The handoff card is real app code fed a progress entry marked as left on another device; the download in
+# `downloads-rest.jpg` has no file behind it, so its line has no size. The torrent streams in
+# `streams-live-seeds.jpg` are Sintel's WebTorrent sample (well seeded) and a torrent hash nobody shares, listed by
+# the demo addon as 35 and 20 seeds; the live counts are what the public trackers answered.
+
+[media.home_handoff]
+file = "home-handoff.jpg"
+what = "Home with the \"Pick up where you left off\" card: Tears of Steel at 6:05, on another device, with Keep watching and Not now; Continue watching below"
+
+[media.continue_menu]
+file = "continue-menu.jpg"
+what = "the Continue tab with a title's menu open: Open details, Download the rest, Mark as watched, Remove from Continue watching"
+
+[media.downloads_rest]
+file = "downloads-rest.jpg"
+what = "Downloads with a \"Download the rest\" of Sintel: \"From 6:08 · Downloaded\""
+
+[media.streams_live_seeds]
+file = "streams-live-seeds.jpg"
+what = "the stream panel over Sintel's page with live seed counts: a torrent listed with 35 seeds that has 297 now, and one listed with 20 that has 0, dimmed"
+
+[media.player_no_peers]
+file = "player-no-peers.jpg"
+what = "the player on a torrent nobody shares: \"Nobody seems to be sharing this\" after 20 seconds, with Keep waiting and Try another stream"

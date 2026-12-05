@@ -10,7 +10,7 @@ the same interface texts and the same kind of data. It is an independent project
 `facts.toml` (`[project]`); 0.2.4 was the first public release.
 
 Pictures: `home.jpg`, `title-movie.jpg`, `title-series.jpg`, `person.jpg`, `search.jpg`, `continue.jpg`,
-`settings.jpg`.
+`settings.jpg`, `continue-menu.jpg` and `downloads-rest.jpg` (Download the rest).
 
 ## What it does
 

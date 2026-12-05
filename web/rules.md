@@ -38,10 +38,12 @@ These rules come before everything else in this corpus.
    *Why: the facts are what make the page trustworthy.*
 
 7. **Credits that must appear with the pictures.**
-   - Pictures with Tears of Steel (`player*.jpg`, `streams.jpg`, `title-open-movie.jpg`, `continue.jpg`,
-     `home.jpg`): "Tears of Steel (CC BY 3.0) Blender Foundation | mango.blender.org".
-   - Pictures with Sintel (`continue.jpg`, `home.jpg`, `spanish-home.jpg`): "Sintel (CC BY 3.0) Blender
-     Foundation | durian.blender.org".
+   - Pictures with Tears of Steel (`player*.jpg` except `player-no-peers.jpg`, `streams.jpg`,
+     `title-open-movie.jpg`, `continue.jpg`, `home.jpg`, `home-handoff.jpg`, `continue-menu.jpg`): "Tears of Steel
+     (CC BY 3.0) Blender Foundation | mango.blender.org".
+   - Pictures with Sintel (`continue.jpg`, `home.jpg`, `spanish-home.jpg`, `home-handoff.jpg`,
+     `continue-menu.jpg`, `downloads-rest.jpg`, `streams-live-seeds.jpg`, `player-no-peers.jpg`): "Sintel (CC BY
+     3.0) Blender Foundation | durian.blender.org".
    - Posters, artwork and metadata come from TMDB: the page carries "This product uses the TMDB API but is not
      endorsed or certified by TMDB."
    - "Open Movies", the addon in the pictures, was made only to take them; it is not part of Pierr and must not be
