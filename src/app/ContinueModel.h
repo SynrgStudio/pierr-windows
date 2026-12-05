@@ -23,6 +23,10 @@ public:
     /** Out of Continue (back to the start, here and in the Stremio account). */
     Q_INVOKABLE void remove(const QVariantMap &entry);
     Q_INVOKABLE void markWatched(const QVariantMap &entry);
+    /** "Download the rest": from a little before where it was left to the end, to watch offline. */
+    Q_INVOKABLE void downloadRest(const QVariantMap &entry);
+    /** Downloaded or downloading already (no "Download the rest" then). */
+    Q_INVOKABLE bool hasDownload(const QString &key) const;
     /** Opens a calendar episode's series at its season. */
     Q_INVOKABLE void rememberShow(const QVariantMap &episode);
 

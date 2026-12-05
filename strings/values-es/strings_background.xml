@@ -14,6 +14,10 @@
     <string name="downloads_cancel">Cancelar descarga</string>
     <string name="downloads_size_of">%1$s de %2$s</string>
     <string name="downloads_downloaded">Descargado</string>
+    <string name="downloads_from">Desde %1$s</string>
+    <string name="downloads_rest_action">Descargar lo que falta</string>
+    <string name="downloads_rest_queued">Descargando lo que falta de %1$s</string>
+    <string name="downloads_rest_no_source">No se encontró una fuente para descargarlo</string>
     <plurals name="downloads_peers">
         <item quantity="one">%1$d par</item>
         <item quantity="other">%1$d pares</item>

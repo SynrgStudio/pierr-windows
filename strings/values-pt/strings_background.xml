@@ -13,6 +13,10 @@
     <string name="downloads_cancel">Cancelar download</string>
     <string name="downloads_size_of">%1$s de %2$s</string>
     <string name="downloads_downloaded">Baixado</string>
+    <string name="downloads_from">A partir de %1$s</string>
+    <string name="downloads_rest_action">Baixar o resto</string>
+    <string name="downloads_rest_queued">Baixando o resto de %1$s</string>
+    <string name="downloads_rest_no_source">Não foi encontrada uma fonte para baixar</string>
     <plurals name="downloads_peers">
         <item quantity="one">%1$d peer</item>
         <item quantity="many">%1$d peers</item>

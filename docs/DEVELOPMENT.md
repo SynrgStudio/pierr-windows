@@ -251,6 +251,24 @@ A task starts when it is called. The rules:
     unknown fields and refuses other collections, so each title gets a hidden library item
     `pierr-stream:<imdb>` (type "other", removed) with the source as JSON in its `name`. Local files
     aren't shared. A test reads what Android writes.
+- **"Download the rest"** (Continue's menu; `AutoDownloads::downloadRest`, numbers in
+  `downloads/PartialDownload`, the same as Android's): the video's beginning (32 MB or 1%: headers,
+  fonts) and from 7% of the file before the position to the end. The middle stays a hole.
+  - The file is sparse: rqbit's own already is, and the rest set `FSCTL_SET_SPARSE` (`openSparse`).
+    Check with `fsutil sparse queryflag` and the size on disk.
+  - Torrents: rqbit downloads the pieces a stream reads even for files not selected. So
+    `TorrentEngine::openForPartialDownload` selects none (`update_only_files []`, refused while the
+    torrent checks its data: retried), and four readers read the parts through the stream URL.
+    Direct links: Range requests.
+  - `fromMs` is where it is safe to play from: `PlayerController::seekTo` stops there, and a file that
+    fails to open plays its source online (`playRestOnline`). mpv itself skips a hole ("Corrupt file
+    detected. Trying to resync") and goes on at the next cluster.
+  - Test without the internet: `rqbit share <video>` with `--listen-ip 127.0.0.1` and no DHT,
+    trackers or LSD. Add a one-peer HTTP tracker answering 127.0.0.1 in the stream's `trackers`.
+    Queue the items in `downloads.json` of a `PIERR_DATA` folder, with `downloadFolder` in a
+    throwaway folder.
+  - `--tour` shoots Continue's menu (`tour-continue-menu.png`) when two titles are in progress: the
+    Home step before it removes the first one.
 
 ### The reader (comics and webtoons)
 

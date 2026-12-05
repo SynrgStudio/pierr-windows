@@ -176,6 +176,7 @@ QCoro::Task<void> PlayerController::load(PlaybackRequest request, int generation
     }
     if (!self || generation != m_generation || !m_mpv) co_return;
     const auto state = m_mpv->fileState();
+    if (state == MpvItem::FileState::Failed && playRestOnline(request)) co_return;
     if (state == MpvItem::FileState::Failed) {
         m_status.error = Strings::get("player_error_cant_open") + " (" + m_mpv->error() + ")";
         m_status.preparing.clear();
@@ -357,7 +358,9 @@ void PlayerController::seekTo(double msValue)
     if (!m_mpv) return;
     const qint64 from = m_playback.positionMs;
     const qint64 duration = tv() && tv()->durationMs > 0 ? tv()->durationMs : m_playback.durationMs;
-    const qint64 target = std::clamp<qint64>(qint64(msValue), 0, duration > 0 ? duration - 500 : LLONG_MAX);
+    // A download of only the rest of the video has nothing before minPositionMs.
+    const qint64 floor = m_status.request ? m_status.request->minPositionMs : 0;
+    const qint64 target = std::clamp<qint64>(qint64(msValue), floor, std::max(floor, duration > 0 ? duration - 500 : LLONG_MAX));
     if (m_castingHere) {
         m_cast.seek(target);
         return;
@@ -388,6 +391,21 @@ void PlayerController::toggleMute()
 void PlayerController::setSpeed(double speed)
 {
     if (m_mpv) m_mpv->set("speed", QString::number(speed));
+}
+
+bool PlayerController::playRestOnline(PlaybackRequest request)
+{
+    // A download of only the rest of the video that can't open (it guessed wrong where in the file
+    // the position is, so it hit the hole): the source it was downloaded from, from the same place.
+    if (request.minPositionMs <= 0) return false;
+    const auto download = App::instance().downloads()->get(request.progressKey());
+    if (!download || !download->stream.playable(App::instance().torrents()->available())) return false;
+    qInfo() << "player: the partial download didn't open, playing its source instead";
+    request.stream = download->stream;
+    request.minPositionMs = 0;
+    if (m_playback.positionMs > 0) request.startPositionMs = m_playback.positionMs;
+    begin(request);
+    return true;
 }
 
 void PlayerController::retry()

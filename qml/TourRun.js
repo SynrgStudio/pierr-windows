@@ -67,6 +67,11 @@ function start(win, Nav, Bench, timer) {
     run(() => Nav.select("continue"))
     wait(2500)
     shot("continue")
+    // A row's menu: "Download the rest" shows while it isn't downloaded.
+    run(() => { at = Bench.center("continueMore"); if (at.x >= 0) Bench.click(at.x, at.y) })
+    wait(600)
+    shot("continue-menu")
+    run(() => { if (at.x >= 0) Bench.click(at.x, at.y) })
     run(() => Nav.select("library"))
     wait(1500)
     shot("library")

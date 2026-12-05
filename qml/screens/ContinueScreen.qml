@@ -62,6 +62,9 @@ Item {
                     onDetails: Nav.push("Detail", { mediaType: modelData.type, tmdbId: modelData.tmdbId, season: modelData.season === undefined || modelData.season === null ? -1 : modelData.season })
                     onWatched: cm.markWatched(modelData)
                     onRemoved: cm.remove(modelData)
+                    onDownloadRest: cm.downloadRest(modelData)
+                    // Re-read when the downloads change.
+                    canDownloadRest: { App.downloads.items; return !cm.hasDownload(modelData.key) }
                     watchedLabel: S.t(modelData.episode !== undefined && modelData.episode !== null ? "watched_mark_episode" : "watched_mark_movie")
                 }
             }
@@ -121,8 +124,10 @@ Item {
         property string badge
         property bool menu: false
         property string watchedLabel
+        property bool canDownloadRest: false
         signal clicked()
         signal details()
+        signal downloadRest()
         signal watched()
         signal removed()
 
@@ -163,6 +168,8 @@ Item {
         }
         Item {
             id: more
+            // For --tour: the first row's menu.
+            objectName: "continueMore"
             anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
             width: row.menu ? 40 : 0
             height: 40
@@ -186,6 +193,8 @@ Item {
                 id: menuColumn
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
                 MenuItem_ { icon: "info"; text: S.t("continue_open_details"); onClicked: { menuBox.visible = false; row.details() } }
+                // From a little before where it was left to the end, to watch offline.
+                MenuItem_ { visible: row.canDownloadRest; icon: "download"; text: S.t("downloads_rest_action"); onClicked: { menuBox.visible = false; row.downloadRest() } }
                 MenuItem_ { icon: "check-circle"; text: row.watchedLabel; onClicked: { menuBox.visible = false; row.watched() } }
                 MenuItem_ { icon: "close"; text: S.t("continue_remove"); onClicked: { menuBox.visible = false; row.removed() } }
             }

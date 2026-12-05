@@ -21,6 +21,7 @@ struct TorrentStream
     int torrentId = -1;
     QString fileName;
     int fileIdx = 0;
+    qint64 length = 0;
 };
 
 struct TorrentStats
@@ -60,6 +61,9 @@ public:
     QCoro::Task<TorrentStream> open(SavedStream stream);
     /** Like open(), for a download: the torrent keeps running until forget() (or pause()). */
     QCoro::Task<TorrentStream> openForDownload(SavedStream stream);
+    /** Like openForDownload(), with no file selected: only what is read through the stream's url
+     *  downloads (rqbit fetches the pieces a stream reads, selected or not). For saving part of a file. */
+    QCoro::Task<TorrentStream> openForPartialDownload(SavedStream stream);
     /** Starts a torrent the user is likely to play next, so its metadata, peers and first pieces
      *  are there if they do. Paused after a minute unless played; playing another one, or warming
      *  more than two, pauses it. */

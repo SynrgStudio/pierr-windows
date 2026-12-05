@@ -18,6 +18,8 @@ struct PlaybackRequest
     Q_PROPERTY(QString still MEMBER still)
     Q_PROPERTY(SavedStream stream MEMBER stream)
     Q_PROPERTY(qint64 startPositionMs MEMBER startPositionMs)
+    /** Nothing plays before this (a download of only the rest of the video): seeks stop here. */
+    Q_PROPERTY(qint64 minPositionMs MEMBER minPositionMs)
     Q_PROPERTY(QString progressKey READ progressKey STORED false)
     Q_PROPERTY(QString displaySubtitle READ displaySubtitle STORED false)
     Q_PROPERTY(bool isLocal READ isLocal STORED false)
@@ -35,6 +37,7 @@ public:
     QString still;
     SavedStream stream;
     qint64 startPositionMs = 0;
+    qint64 minPositionMs = 0;
 
     QString progressKey() const { return ProgressEntry::makeKey(type, tmdbId, season, episode); }
     QString stremioType() const { return Media::stremio(type); }

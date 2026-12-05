@@ -147,6 +147,8 @@ private:
 
     void begin(PlaybackRequest request);
     QCoro::Task<void> load(PlaybackRequest request, int generation);
+    /** A partial download that failed to open: its source instead, when it can. */
+    bool playRestOnline(PlaybackRequest request);
     QCoro::Task<QString> resolve(PlaybackRequest request);
     void poll();
     QVariantList loadedRanges() const;

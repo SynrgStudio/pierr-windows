@@ -288,8 +288,9 @@ QVariant App::resumeRequest(const QVariantMap &map) const
 {
     const ProgressEntry entry = Json::fromObject<ProgressEntry>(QJsonObject::fromVariantMap(map));
     if (const auto local = m_downloads->local(entry.key)) {
-        const PlaybackRequest r = PlaybackRequest::resume(entry, local->playback().stream);
-        return Json::toMap(r);
+        const qint64 start = PlaybackRequest::resume(entry, local->stream).startPositionMs;
+        // A download of only the rest of the video can't play from before where it starts.
+        if (start >= local->fromMs) return Json::toMap(local->playback(start));
     }
     if (entry.lastStream && entry.lastStream->playable(m_torrents->available())) return Json::toMap(PlaybackRequest::resume(entry, *entry.lastStream));
     return {};

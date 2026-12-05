@@ -230,6 +230,22 @@ QCoro::Task<TorrentStream> TorrentEngine::openForDownload(SavedStream stream)
     co_return opened;
 }
 
+QCoro::Task<TorrentStream> TorrentEngine::openForPartialDownload(SavedStream stream)
+{
+    const TorrentStream opened = co_await openForDownload(stream);
+    // rqbit refuses the change while it checks the data already on disk (a torrent added again).
+    const qint64 until = QDateTime::currentMSecsSinceEpoch() + 10 * 60'000;
+    while (true) {
+        try {
+            co_await call("POST", "/torrents/" + QString::number(opened.torrentId) + "/update_only_files", "{\"only_files\":[]}", "application/json");
+            co_return opened;
+        } catch (...) {
+            if (QDateTime::currentMSecsSinceEpoch() > until) throw;
+        }
+        co_await Async::sleep(500);
+    }
+}
+
 void TorrentEngine::cancelWarm(const std::shared_ptr<Warm> &warm)
 {
     warm->cancelled = true;
@@ -328,7 +344,8 @@ QCoro::Task<TorrentStream> TorrentEngine::add(SavedStream stream)
     } catch (...) {
     }
     const QString name = fileIdx < files.size() ? files[fileIdx].name : QString();
-    co_return TorrentStream{base() + "/torrents/" + QString::number(id) + "/stream/" + QString::number(fileIdx), id, name, fileIdx};
+    const qint64 length = fileIdx < files.size() ? files[fileIdx].length : 0;
+    co_return TorrentStream{base() + "/torrents/" + QString::number(id) + "/stream/" + QString::number(fileIdx), id, name, fileIdx, length};
 }
 
 void TorrentEngine::keepMetadata(const QString &infoHash, const QByteArray &bytes)

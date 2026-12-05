@@ -1,6 +1,7 @@
 #include "ContinueModel.h"
 
 #include "App.h"
+#include "Async.h"
 #include "Json.h"
 #include "Strings.h"
 
@@ -37,6 +38,26 @@ void ContinueModel::markWatched(const QVariantMap &map)
 {
     const ProgressEntry e = Json::fromObject<ProgressEntry>(QJsonObject::fromVariantMap(map));
     App::instance().marks().set({e.type, e.tmdbId, e.imdbId, e.title, e.poster, e.backdrop, {}}, {MarkVideo{e.season, e.episode, e.episodeTitle, e.still, {}}}, true);
+}
+
+void ContinueModel::downloadRest(const QVariantMap &map)
+{
+    const ProgressEntry e = Json::fromObject<ProgressEntry>(QJsonObject::fromVariantMap(map));
+    App::instance().notice(Strings::get("downloads_rest_queued", {e.title}));
+    Async::launch([e]() -> QCoro::Task<void> {
+        bool queued = false;
+        try {
+            queued = co_await App::instance().autoDownloads().downloadRest(e);
+        } catch (...) {
+        }
+        if (!queued) App::instance().notice(Strings::get("downloads_rest_no_source"));
+    });
+}
+
+bool ContinueModel::hasDownload(const QString &key) const
+{
+    const auto d = App::instance().downloads()->get(key);
+    return d && d->status != Download::Status::Failed;
 }
 
 void ContinueModel::rememberShow(const QVariantMap &map)

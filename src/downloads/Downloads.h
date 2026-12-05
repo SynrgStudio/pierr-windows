@@ -59,6 +59,9 @@ struct DownloadItem
     Q_PROPERTY(QString error MEMBER error)
     Q_PROPERTY(qint64 addedAt MEMBER addedAt)
     Q_PROPERTY(QList<SavedSubtitle> subtitles MEMBER subtitles)
+    Q_PROPERTY(double fromFraction MEMBER fromFraction)
+    Q_PROPERTY(qint64 fromMs MEMBER fromMs)
+    Q_PROPERTY(bool partial READ partial STORED false)
     Q_PROPERTY(double fraction READ fraction STORED false)
     Q_PROPERTY(bool active READ active STORED false)
 public:
@@ -83,7 +86,16 @@ public:
     QString error;
     qint64 addedAt = 0;
     QList<SavedSubtitle> subtitles;
+    /** Only the rest of the video: where the saved part starts, as a fraction of the file (0: all
+     *  of it). The beginning of the file (headers, fonts) is saved too; the part in between is a
+     *  hole (a sparse file). Same as the Android app. */
+    double fromFraction = 0;
+    /** With fromFraction: the earliest position safe to play (seeks stop there). */
+    qint64 fromMs = 0;
 
+    bool partial() const { return fromFraction > 0; }
+    /** What the finished file takes: only the saved part of one with a hole. */
+    qint64 savedBytes() const;
     double fraction() const { return total > 0 ? std::clamp(double(bytes) / total, 0.0, 1.0) : 0.0; }
     bool active() const { return status == Download::Status::Queued || status == Download::Status::Downloading || status == Download::Status::WaitingWifi; }
     /** The finished file, if it is still there. */
@@ -164,6 +176,8 @@ private:
     QCoro::Task<void> saveSubtitles(DownloadItem item);
     QCoro::Task<void> downloadTorrent(DownloadItem item);
     QCoro::Task<void> downloadHttp(DownloadItem item);
+    QCoro::Task<void> downloadTorrentPart(DownloadItem item);
+    QCoro::Task<void> downloadHttpPart(DownloadItem item);
     void setSpeed(const QString &id, qint64 bps, int peers = -1);
 
     JsonStore<DownloadData> m_store;
@@ -194,6 +208,10 @@ public:
 
     /** What every enabled addon answers for one video, then the rules' pick. */
     QCoro::Task<std::optional<SavedStream>> bestStream(Media::Type type, QString stremioId, std::optional<SavedStream> previous);
+    /** "Download the rest": [entry] from a little before where it was left to the end (all of it
+     *  when little was watched), with the source it was played with, or the rules' pick. False
+     *  when there is no source. A download of it already there or under way stays as it is. */
+    QCoro::Task<bool> downloadRest(ProgressEntry entry);
     /** Queues the released episodes of a season that aren't downloaded yet, in order. */
     QCoro::Task<SeasonResult> downloadSeason(Details details, QList<Episode> episodes, std::optional<SavedStream> previous);
     /** Smart downloads: [request] (an episode played from a download) was watched to the end. */

@@ -17,6 +17,11 @@
     <!-- Downloaded size out of the total, e.g. "1.2 GB of 3.4 GB". -->
     <string name="downloads_size_of">%1$s of %2$s</string>
     <string name="downloads_downloaded">Downloaded</string>
+    <!-- A download of only the rest of a video: where it starts, e.g. "From 1:02:00". -->
+    <string name="downloads_from">From %1$s</string>
+    <string name="downloads_rest_action">Download the rest</string>
+    <string name="downloads_rest_queued">Downloading the rest of %1$s</string>
+    <string name="downloads_rest_no_source">Couldn't find a stream to download it</string>
     <plurals name="downloads_peers">
         <item quantity="one">%1$d peer</item>
         <item quantity="other">%1$d peers</item>
