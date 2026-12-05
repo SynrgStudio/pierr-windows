@@ -1,5 +1,10 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-05 (credits)
+
+- `rules.md`, rule 7: `streams-download-on.jpg` shows Tears of Steel and carries its credit. `settings-devices.jpg`
+  shows neither movie.
+
 ## 2026-12-05 (0.4.0)
 
 - For Pierr for Windows 0.4.0: "Download on another device".
