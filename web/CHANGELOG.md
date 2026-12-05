@@ -1,5 +1,15 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-05 (0.3.1.1)
+
+- For Pierr for Windows 0.3.1.1, a fix release.
+- `facts.toml`: version, links, installer size (63.9 MB, unchanged when rounded) and SHA-256.
+- `install-and-updates.md`: the update card shows the release notes in short; file names and the digest's version.
+- `overview.md`: the release list. `rules.md` (rule 8): 0.3.1.1.
+- Not described (small fixes): the ⋮ menus sized to their text, and two texts that said "phone" now say
+  "this computer" (a downloaded video's stream, the Stats note).
+- What stops being true: "the update card shows the raw release notes".
+
 ## 2026-12-05 (pictures)
 
 - Five pictures of 0.3.1 in `media/`, taken with the tour's data folder and no account (how, in `facts.toml`'s
