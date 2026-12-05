@@ -129,9 +129,10 @@ Since 0.4.0, a stream can be downloaded on another device signed in to the same 
 Android 0.14.0, or another computer with Pierr for Windows 0.4.0), from the PC and the other way around. Like Keep
 watching, there is no server of Pierr's own: the request is a hidden record in the account's library.
 
-- **Choosing:** when the account has other devices, a stream's download button opens a menu: "Download on" this
-  computer, or one of the others by name (a phone or computer icon). With no other devices it downloads here, as
-  before.
+- **Choosing:** signed in, a stream's download button opens a menu: "Download on" this computer, or one of the
+  others by name (a phone or computer icon). With no other devices yet, the menu has this computer and a note on how
+  they show up (since 0.4.0.1; in 0.4.0 the button then downloaded here without asking). Signed out, it downloads
+  here.
 - **Arriving on the PC:** Pierr starts it on its next look at the account (every `handoff_check_min` minutes while
   it runs, in the window or the notification area) and shows a Windows notification with what came in and from
   which device. With Pierr closed, it starts the next time Pierr opens. A request older than `send_window_days`

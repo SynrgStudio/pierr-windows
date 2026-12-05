@@ -1,5 +1,16 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-05 (0.4.0.1)
+
+- For Pierr for Windows 0.4.0.1, a fix release.
+- `facts.toml`: version, links, installer size (64.0 MB, unchanged) and SHA-256. `install-and-updates.md`: file
+  name and the digest's version. `overview.md`: the release list. `rules.md` (rule 8): 0.4.0.1.
+- `player.md`: signed in, the download button always asks where; with no other devices yet the menu has this
+  computer and a note on how they show up.
+- Not described (a small fix): the ⋮ menus in Continue and Downloads stay open while the pointer goes down to their
+  last item (before, they closed on leaving the row, so "Cancel download" couldn't be clicked).
+- What stops being true: "with no other devices, the download button downloads here" (only signed out now).
+
 ## 2026-12-05 (credits)
 
 - `rules.md`, rule 7: `streams-download-on.jpg` shows Tears of Steel and carries its credit. `settings-devices.jpg`
