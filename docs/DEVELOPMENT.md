@@ -111,6 +111,8 @@ the same data.
   - `Main.qml` (the window) and `Shell.qml` (sidebar, one stack of screens per tab);
   - `screens/`, `player/`, `components/`;
   - `Theme` and `Nav` are singletons.
+  - A row's ⋮ menu (Continue, Downloads) hangs below the row, and a `HoverHandler` only counts its
+    own item's bounds: the menu has its own, and closes when the pointer is on neither (`closeMenu`).
 
 ### The seek bar's "loaded" marks
 

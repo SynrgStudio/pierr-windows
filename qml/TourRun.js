@@ -57,6 +57,13 @@ function start(win, Nav, Bench, timer) {
     run(() => { at = Bench.center("streamDownload", Nav.shell.topScreen()); if (at.x >= 0) Bench.click(at.x, at.y) })
     wait(700)
     shot("streams-download-on")
+    // Signed in with no other devices yet: it still asks, and says how they show up.
+    run(() => Bench.click(win.width - 60, 109))
+    run(() => Nav.shell.topScreen().devicesForTour([]))
+    wait(400)
+    run(() => { at = Bench.center("streamDownload", Nav.shell.topScreen()); if (at.x >= 0) Bench.click(at.x, at.y) })
+    wait(700)
+    shot("streams-download-on-none")
     // An empty spot of the panel (right of the filters; lower down there may be sources, and a
     // click there plays one): it closes the menu and the panel stays open.
     run(() => Bench.click(win.width - 60, 109))

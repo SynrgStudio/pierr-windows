@@ -451,7 +451,7 @@ Item {
     }
 
     // --tour: "Download on…" without an account, with made-up devices.
-    function devicesForTour(list) { streamsPanel.devices = list }
+    function devicesForTour(list) { streamsPanel.devices = list; streamsPanel.askWhere = true }
 
     StreamsPanel {
         id: streamsPanel
@@ -467,6 +467,7 @@ Item {
             Nav.toast(S.t("detail_downloading_toast"))
         }
         devices: App.devices.others
+        askWhere: !!App.settings.values.stremioAuthKey
         onSendTo: (device, saved) => dm.sendDownload(device, dm.streams.target, saved)
         onDismiss: dm.closeStreams()
         onCancelAuto: dm.cancelAuto()

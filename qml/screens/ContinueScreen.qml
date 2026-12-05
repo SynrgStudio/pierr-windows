@@ -190,6 +190,7 @@ Item {
             radius: 12
             color: Theme.surfaceHigh
             border.color: Theme.outline
+            HoverHandler { id: menuHover; onHoveredChanged: if (!hovered) closeMenu.restart() }
             Column {
                 id: menuColumn
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
@@ -201,7 +202,10 @@ Item {
                 MenuItem_ { id: removeItem; icon: "close"; text: S.t("continue_remove"); onClicked: { menuBox.visible = false; row.removed() } }
             }
         }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (!hovered) menuBox.visible = false }
+        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (!hovered) closeMenu.restart() }
+        // The menu hangs below the row: going down to its last items leaves the row, so it closes
+        // only once the pointer is on neither (a moment later, to cross the gap between them).
+        Timer { id: closeMenu; interval: 300; onTriggered: if (!hover.hovered && !menuHover.hovered) menuBox.visible = false }
         TapHandler { onTapped: row.clicked() }
     }
 

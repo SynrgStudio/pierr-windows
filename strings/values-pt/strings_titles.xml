@@ -68,6 +68,7 @@
     <string name="streams_torrent_no_engine">torrent: falta o motor</string>
     <string name="streams_download">Baixar</string>
     <string name="devices_download_on">Baixar em</string>
+    <string name="devices_none_yet">Seus outros dispositivos aparecem aqui quando estão com o Pierr aberto nesta conta (Android 0.14.0 ou Windows 0.4.0 em diante).</string>
     <string name="devices_sent">Enviado para %1$s. Começa lá na próxima vez que o Pierr verificar sua conta.</string>
     <string name="devices_send_failed">Não foi possível enviar para %1$s. Verifique a conexão.</string>
     <string name="streams_fallback_title">Fonte %1$d</string>

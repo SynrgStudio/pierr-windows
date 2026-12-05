@@ -95,6 +95,7 @@ Item {
                 }
                 Item {
                     id: more
+                    objectName: "downloadMore"
                     anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                     width: 40; height: 40
                     Rectangle { anchors.fill: parent; radius: 20; color: moreHover.hovered ? "#29FFFFFF" : "transparent" }
@@ -112,6 +113,7 @@ Item {
                     radius: 12
                     color: Theme.surfaceHigh
                     border.color: Theme.outline
+                    HoverHandler { id: menuHover; onHoveredChanged: if (!hovered) closeMenu.restart() }
                     Column {
                         id: menuColumn
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
@@ -135,7 +137,10 @@ Item {
                         }
                     }
                 }
-                HoverHandler { id: hover; cursorShape: row.done ? Qt.PointingHandCursor : Qt.ArrowCursor; onHoveredChanged: if (!hovered) menuBox.visible = false }
+                HoverHandler { id: hover; cursorShape: row.done ? Qt.PointingHandCursor : Qt.ArrowCursor; onHoveredChanged: if (!hovered) closeMenu.restart() }
+                // The menu hangs below the row: going down to its last items leaves the row, so it closes
+                // only once the pointer is on neither (a moment later, to cross the gap between them).
+                Timer { id: closeMenu; interval: 300; onTriggered: if (!hover.hovered && !menuHover.hovered) menuBox.visible = false }
                 TapHandler { enabled: row.done; onTapped: Nav.play(App.downloads.playback(row.modelData)) }
             }
         }

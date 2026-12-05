@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 # major.minor.patch.tweak: small fixes bump the fourth number (0.2.0 â†’ 0.2.0.1).
-project(Pierr VERSION 0.4.0 LANGUAGES CXX)
+project(Pierr VERSION 0.4.0.1 LANGUAGES CXX)
 if(NOT PROJECT_VERSION_TWEAK)
     set(PROJECT_VERSION_TWEAK 0)
 endif()

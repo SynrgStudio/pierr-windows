@@ -11,6 +11,9 @@ Item {
     // The account's other devices ([{id, name, computer}]): with any, the download button asks
     // where ("Download on…").
     property var devices: []
+    // Signed in: the button always asks, so a download never starts here without asking; with no other
+    // devices yet, the menu says how they show up.
+    property bool askWhere: false
     signal warm(var saved)
     signal playDownloaded(var item)
     signal download(var saved)
@@ -204,7 +207,7 @@ Item {
                             canSend: panel.devices.length > 0
                             onClicked: panel.pick(modelData.saved)
                             onDownloadClicked: button => {
-                                if (panel.devices.length === 0) panel.download(modelData.saved)
+                                if (!panel.askWhere && panel.devices.length === 0) panel.download(modelData.saved)
                                 else sendMenu.openAt(button, modelData.saved, usable)
                             }
                             onRested: if (modelData.kind === "Torrent" && usable) panel.warm(modelData.saved)
@@ -227,14 +230,19 @@ Item {
         id: sendMenu
         property var saved: null
         property bool here: false
+        // The button's bottom right corner and its height: the menu hangs from it, kept inside the panel. Bound,
+        // not set once, so it stays put when the menu's width changes (the "no other devices" note).
+        property point anchor: Qt.point(0, 0)
+        property real anchorHeight: 0
         function openAt(button, saved, here) {
             sendMenu.saved = saved
             sendMenu.here = here
-            const p = button.mapToItem(panel, button.width, button.height)
-            x = Math.max(8, Math.min(p.x - width, panel.width - width - 8))
-            y = p.y + height + 8 > panel.height ? Math.max(8, p.y - button.height - height) : p.y + 4
+            anchor = button.mapToItem(panel, button.width, button.height)
+            anchorHeight = button.height
             visible = true
         }
+        x: Math.max(8, Math.min(anchor.x - width, panel.width - width - 8))
+        y: anchor.y + height + 8 > panel.height ? Math.max(8, anchor.y - anchorHeight - height) : anchor.y + 4
         function close() { visible = false }
         visible: false
         z: 61
@@ -248,7 +256,7 @@ Item {
             id: sendColumn
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
             readonly property real widest: {
-                let w = Math.max(heading.implicitWidth + 20, hereItem.visible ? hereItem.implicitWidth : 0)
+                let w = Math.max(heading.implicitWidth + 20, hereItem.visible ? hereItem.implicitWidth : 0, noneYet.visible ? noneYet.width + 20 : 0)
                 for (let i = 0; i < deviceItems.count; i++) w = Math.max(w, deviceItems.itemAt(i) ? deviceItems.itemAt(i).implicitWidth : 0)
                 return w
             }
@@ -259,6 +267,18 @@ Item {
                 icon: "computer"
                 text: S.t("devices_this_one")
                 onClicked: { sendMenu.close(); panel.download(sendMenu.saved) }
+            }
+            Label {
+                id: noneYet
+                visible: panel.devices.length === 0
+                x: 10
+                width: 250
+                topPadding: 4
+                bottomPadding: 8
+                text: S.t("devices_none_yet")
+                style: Theme.bodySmall
+                color: Theme.textFaint
+                wrapMode: Text.WordWrap
             }
             Repeater {
                 id: deviceItems

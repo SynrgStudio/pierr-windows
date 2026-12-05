@@ -73,6 +73,7 @@
     <string name="streams_torrent_no_engine">torrent: engine missing</string>
     <string name="streams_download">Download</string>
     <string name="devices_download_on">Download on</string>
+    <string name="devices_none_yet">Your other devices show up here once they have Pierr open with this account (Android 0.14.0 or Windows 0.4.0 and later).</string>
     <string name="devices_sent">Sent to %1$s. It starts there the next time Pierr checks your account.</string>
     <string name="devices_send_failed">Couldn't send it to %1$s. Check your connection.</string>
     <!-- Name for a stream whose addon gave no title. -->
