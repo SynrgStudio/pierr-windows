@@ -2,7 +2,6 @@
 <resources>
     <!-- Downloads screen and download errors -->
     <string name="downloads_title">Downloads</string>
-    <string name="downloads_back">Back</string>
     <!-- Space taken by downloads and space left on the device, e.g. "Using 3.2 GB · 20.1 GB free". -->
     <string name="downloads_storage">Using %1$s · %2$s free</string>
     <string name="downloads_empty_title">No downloads</string>

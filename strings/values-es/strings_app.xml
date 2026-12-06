@@ -4,6 +4,7 @@
     <string name="nav_continue">Continuar</string>
     <string name="nav_search">Buscar</string>
     <string name="nav_library">Mi lista</string>
+    <string name="nav_downloads">Descargas</string>
     <string name="nav_settings">Ajustes</string>
 
     <string name="app_addon_installed">%1$s instalado</string>
@@ -27,8 +28,6 @@
     <string name="home_almost_done">Casi terminado</string>
 
     <string name="library_title">Mi lista</string>
-    <string name="library_downloads">Descargas</string>
-    <string name="library_downloads_count">Descargas · %1$d</string>
     <string name="library_empty_title">Todavía no guardaste nada</string>
     <string name="library_empty_body">Tocá “Agregar a mi lista” en cualquier película o serie y aparece acá.</string>
 
@@ -109,7 +108,7 @@
     <string name="settings_lang_spanish_spain">Español (España)</string>
 
     <string name="settings_downloads_title">Descargas</string>
-    <string name="settings_downloads_subtitle">Para ver sin internet: tocá ⬇ en una fuente. Las ves en Mi lista → Descargas.</string>
+    <string name="settings_downloads_subtitle">Para ver sin internet: tocá ⬇ en una fuente. Las ves en Descargas.</string>
     <string name="settings_download_wifi_only">Descargar solo con Wi-Fi</string>
 
     <string name="settings_alerts_title">Avisos</string>

@@ -97,7 +97,7 @@ function start(win, Nav, Bench, timer) {
     wait(1500)
     shot("stats")
     run(() => Nav.back())
-    run(() => Nav.push("Downloads", {}))
+    run(() => Nav.select("downloads"))
     wait(1500)
     shot("downloads")
     run(() => Nav.select("settings"))

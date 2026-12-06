@@ -5,7 +5,7 @@
     <string name="detail_error_title">No se pudo abrir</string>
     <string name="detail_no_connection">Sin conexión</string>
     <string name="detail_back">Volver</string>
-    <string name="detail_downloading_toast">Descargando… lo ves en Mi lista → Descargas</string>
+    <string name="detail_downloading_toast">Descargando… lo ves en Descargas</string>
     <string name="detail_runtime_hm">%1$d h %2$d min</string>
     <string name="detail_runtime_min">%1$d min</string>
     <plurals name="detail_seasons">

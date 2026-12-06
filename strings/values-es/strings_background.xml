@@ -2,7 +2,6 @@
 <resources>
     <!-- Downloads screen and download errors -->
     <string name="downloads_title">Descargas</string>
-    <string name="downloads_back">Volver</string>
     <string name="downloads_storage">Ocupan %1$s · quedan %2$s libres</string>
     <string name="downloads_empty_title">No hay descargas</string>
     <string name="downloads_empty_text">En la lista de fuentes de una película o episodio, tocá ⬇ para guardarlo y verlo sin internet.</string>

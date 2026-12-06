@@ -1,7 +1,7 @@
 import QtQuick
 import Pierr
 
-// My list, with the way to downloads and stats.
+// My list, with the way to stats.
 Item {
     id: screen
     property string mediaType
@@ -10,7 +10,6 @@ Item {
     property int season: -1
 
     readonly property var items: App.watchlist.items
-    readonly property var downloads: App.downloads.items
 
     Item {
         id: header
@@ -23,13 +22,6 @@ Item {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 10
             PillButton { text: S.t("stats_title"); icon: "stats"; onClicked: Nav.push("Stats", {}) }
-            PillButton {
-                readonly property int active: screen.downloads.filter(d => d.active).length
-                readonly property int done: screen.downloads.filter(d => d.status === "Done").length
-                text: active > 0 ? S.t("library_downloads_count", [active]) : done > 0 ? S.t("library_downloads_count", [done]) : S.t("library_downloads")
-                icon: "download"
-                onClicked: Nav.push("Downloads", {})
-            }
         }
     }
 

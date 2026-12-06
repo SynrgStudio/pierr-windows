@@ -10,6 +10,7 @@ Item {
         { key: "search", icon: "search", label: "nav_search", screen: "Search" },
         { key: "continue", icon: "history", label: "nav_continue", screen: "Continue" },
         { key: "library", icon: "bookmark", label: "nav_library", screen: "Library" },
+        { key: "downloads", icon: "download", label: "nav_downloads", screen: "Downloads" },
         { key: "read", icon: "book", label: "nav_read", screen: "Read" },
         { key: "settings", icon: "settings", label: "nav_settings", screen: "Settings" },
     ]
@@ -63,6 +64,7 @@ Item {
                     required property var modelData
                     tab: modelData
                     selected: shell.tab === modelData.key
+                    count: modelData.key === "downloads" ? App.downloads.items.filter(d => d.active).length : 0
                     onClicked: shell.select(modelData.key)
                 }
             }
@@ -125,6 +127,8 @@ Item {
         id: item
         property var tab
         property bool selected: false
+        /** A number on the icon: what is downloading. */
+        property int count: 0
         signal clicked()
         readonly property color tint: selected ? Theme.accent : (hover.hovered ? Theme.text : Theme.textFaint)
         width: 76
@@ -135,7 +139,27 @@ Item {
         Column {
             anchors.centerIn: parent
             spacing: 4
-            Icon { anchors.horizontalCenter: parent.horizontalCenter; name: item.tab.icon; color: item.tint }
+            Icon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                name: item.tab.icon
+                color: item.tint
+                Rectangle {
+                    visible: item.count > 0
+                    x: parent.width - 6
+                    y: -5
+                    width: Math.max(16, countLabel.implicitWidth + 8)
+                    height: 16
+                    radius: 8
+                    color: Theme.accent
+                    Label {
+                        id: countLabel
+                        anchors.centerIn: parent
+                        text: item.count
+                        style: Theme.labelSmall
+                        color: Theme.accentInk
+                    }
+                }
+            }
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: S.t(item.tab.label)

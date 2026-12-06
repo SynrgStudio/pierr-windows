@@ -5,7 +5,7 @@
     <string name="detail_error_title">Couldn't open this</string>
     <string name="detail_no_connection">No connection</string>
     <string name="detail_back">Back</string>
-    <string name="detail_downloading_toast">Downloading… find it in My list → Downloads</string>
+    <string name="detail_downloading_toast">Downloading… find it in Downloads</string>
     <!-- Runtime, e.g. "2 h 19 min". -->
     <string name="detail_runtime_hm">%1$d h %2$d min</string>
     <string name="detail_runtime_min">%1$d min</string>

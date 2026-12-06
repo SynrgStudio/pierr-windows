@@ -193,7 +193,7 @@ void App::announceFinished(const QString &downloadId)
     QString label = item->title;
     if (item->season.isValid() && item->episode.isValid())
         label += " · " + Strings::get("common_episode_code", {item->season.toString(), item->episode.toString()});
-    Q_EMIT notify(Strings::get("notif_ready_title"), label, {{"screen", "Downloads"}});
+    Q_EMIT notify(Strings::get("notif_ready_title"), label, {{"tab", "downloads"}});
 }
 
 void App::announceReceived(const QList<DownloadItem> &items, const QString &from)
@@ -208,7 +208,7 @@ void App::announceReceived(const QList<DownloadItem> &items, const QString &from
     }
     const QString title = items.size() == 1 ? Strings::get("devices_received_title", {from})
                                             : Strings::plural("devices_received_many", int(items.size()), {QString::number(items.size()), from});
-    Q_EMIT notify(title, labels.join(", "), {{"screen", "Downloads"}});
+    Q_EMIT notify(title, labels.join(", "), {{"tab", "downloads"}});
 }
 
 App::~App() = default;

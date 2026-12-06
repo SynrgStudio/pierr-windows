@@ -14,13 +14,12 @@ Item {
 
     Row {
         id: header
-        x: 20
-        y: 18
-        width: screen.width - 20 - Theme.gutter
+        x: Theme.gutter
+        y: 28
+        width: screen.width - 2 * Theme.gutter
         spacing: 14
-        RoundIconButton { icon: "back"; onClicked: Nav.back(); anchors.verticalCenter: parent.verticalCenter }
         Column {
-            width: parent.width - 56 - openFolder.width - 28
+            width: parent.width - openFolder.width - 14
             anchors.verticalCenter: parent.verticalCenter
             Label { text: S.t("downloads_title"); style: Theme.headlineMedium }
             Label {

@@ -4,6 +4,7 @@
     <string name="nav_continue">Continuar</string>
     <string name="nav_search">Buscar</string>
     <string name="nav_library">Minha lista</string>
+    <string name="nav_downloads">Downloads</string>
     <string name="nav_settings">Ajustes</string>
 
     <string name="app_addon_installed">%1$s instalado</string>
@@ -27,8 +28,6 @@
     <string name="home_almost_done">Quase no fim</string>
 
     <string name="library_title">Minha lista</string>
-    <string name="library_downloads">Downloads</string>
-    <string name="library_downloads_count">Downloads · %1$d</string>
     <string name="library_empty_title">Nada salvo ainda</string>
     <string name="library_empty_body">Toque em “Adicionar à lista” em qualquer filme ou série e ele aparece aqui.</string>
 
@@ -111,7 +110,7 @@
     <string name="settings_lang_spanish_spain">Espanhol (Espanha)</string>
 
     <string name="settings_downloads_title">Downloads</string>
-    <string name="settings_downloads_subtitle">Para assistir offline, toque em ⬇ em uma fonte. Eles ficam em Minha lista → Downloads.</string>
+    <string name="settings_downloads_subtitle">Para assistir offline, toque em ⬇ em uma fonte. Eles ficam em Downloads.</string>
     <string name="settings_download_wifi_only">Baixar só no Wi-Fi</string>
 
     <string name="settings_alerts_title">Notificações</string>

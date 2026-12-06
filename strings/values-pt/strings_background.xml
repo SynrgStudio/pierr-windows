@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="downloads_title">Downloads</string>
-    <string name="downloads_back">Voltar</string>
     <string name="downloads_storage">Usando %1$s · %2$s livres</string>
     <string name="downloads_empty_title">Nenhum download</string>
     <string name="downloads_empty_text">Na lista de fontes de um filme ou episódio, toque em ⬇ para salvar e assistir offline.</string>
