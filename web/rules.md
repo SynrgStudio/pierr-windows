@@ -53,8 +53,8 @@ These rules come before everything else in this corpus.
    - "Where to watch" data is JustWatch's, through TMDB: wherever the page shows or describes it, it says so.
    *Why: licenses and honesty about the pictures.*
 
-8. **Only what 0.4.0.1 has.** Nothing that isn't in a published release is announced or shown. In particular:
-   AniList sync (the section exists but 0.4.0.1 can't connect), the reader on Android, a signed installer, a Store
+8. **Only what 0.4.1 has.** Nothing that isn't in a published release is announced or shown. In particular:
+   AniList sync (the section exists but 0.4.1 can't connect), the reader on Android, a signed installer, a Store
    listing, ARM or 32-bit builds.
    *Why: someone who installs the app from the page must find what the page shows.*
 

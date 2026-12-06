@@ -45,7 +45,9 @@ Pictures: `home.jpg`, `title-movie.jpg`, `title-series.jpg`, `person.jpg`, `sear
   it, plus the file's first `rest_head_mb` MiB, which the player needs; the whole video when less than
   `rest_whole_below_pct`% would be left out). Downloads says where it starts ("From 1:02:00"), and the file takes
   only what was saved on disk. It plays offline from there; the seek bar doesn't go back before the saved part,
-  and if the file can't open there, the player switches to the stream online.
+  and if the file can't open there, the player switches to the stream online. Downloads has its own place in the
+  side bar, under My list, with the number of active downloads on its icon (since 0.4.1; before, a button in My
+  list).
 - **Automatic choices,** if you want them: "Play the best stream right away" plays the best stream within your
   limits without showing the list.
 - **Yours:** stats of what you watch, and a backup file (progress, lists, settings and addons, without the
@@ -75,5 +77,5 @@ window, mouse and keyboard, a player that starts quickly, and the same library a
 
 ## Status
 
-0.2.4 (2026-12-02) was the first public release, 0.2.5 followed the next day, 0.3.0 and 0.3.0.1 on 2026-12-04, 0.3.1, 0.3.1.1, 0.4.0 and 0.4.0.1 on 2026-12-05: an unsigned MSI on GitHub Releases, published in the Android repository's
+0.2.4 (2026-12-02) was the first public release, 0.2.5 followed the next day, 0.3.0 and 0.3.0.1 on 2026-12-04, 0.3.1, 0.3.1.1, 0.4.0 and 0.4.0.1 on 2026-12-05, 0.4.1 on 2026-12-06: an unsigned MSI on GitHub Releases, published in the Android repository's
 releases (`[project].releases`) and never marked "latest". It is not on the Microsoft Store or any other store.

@@ -1,5 +1,15 @@
 # Changes to Pierr for Windows' corpus
 
+## 2026-12-06 (0.4.1)
+
+- For Pierr for Windows 0.4.1: Downloads moves to the side bar, under My list, with the number of active downloads
+  on its icon. My list keeps only the stats button. Download notifications open it.
+- `facts.toml`: version, links, installer size (64.0 MB, unchanged) and SHA-256, the tag list.
+  `install-and-updates.md`: file name and the digest's version. `overview.md`: the release list, and where
+  Downloads is. `rules.md` (rule 8): 0.4.1.
+- What stops being true: "Downloads is a button in My list".
+- Pictures: those with the side bar don't show the Downloads item yet. Not retaken.
+
 ## 2026-12-05 (0.4.0.1)
 
 - For Pierr for Windows 0.4.0.1, a fix release.
