@@ -10,6 +10,13 @@
 - What stops being true: "Downloads is a button in My list".
 - Pictures: those with the side bar don't show the Downloads item yet. Not retaken.
 
+## 2026-12-06 (0.4.1 pictures)
+
+- Retaken with 0.4.1's side bar (Downloads under My list), in the same state as before (no Stremio account; Tears of
+  Steel and Sintel in Continue watching; Tears of Steel at 6:05 on another device for the handoff card): `home.jpg`,
+  `home-handoff.jpg`.
+- Other pictures with the side bar still lack the Downloads item.
+
 ## 2026-12-05 (0.4.0.1)
 
 - For Pierr for Windows 0.4.0.1, a fix release.
