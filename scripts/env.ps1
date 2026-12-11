@@ -17,6 +17,17 @@ if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
         if ($_ -match '^([^=]+)=(.*)$') { Set-Item -Path "env:$($Matches[1])" -Value $Matches[2] }
     }
 }
+# The build folder: with PIERR_BUILD_DIR set (a Dev Drive on this PC), build\ is a junction to it, so
+# build\release\pierr.exe and the other paths in the docs work either way. Without it, build\ is a
+# plain folder in the repository.
+if (-not $env:PIERR_BUILD_DIR) { $env:PIERR_BUILD_DIR = [Environment]::GetEnvironmentVariable('PIERR_BUILD_DIR', 'User') }
+$buildLink = Join-Path (Split-Path -Parent $PSScriptRoot) 'build'
+if ($env:PIERR_BUILD_DIR) {
+    New-Item -ItemType Directory -Force $env:PIERR_BUILD_DIR | Out-Null
+    $existing = Get-Item -LiteralPath $buildLink -Force -ErrorAction SilentlyContinue
+    if (-not $existing) { New-Item -ItemType Junction -Path $buildLink -Target $env:PIERR_BUILD_DIR | Out-Null }
+    elseif ($existing.LinkType -ne 'Junction') { Write-Warning "build\ is a plain folder, so PIERR_BUILD_DIR is not used: delete build\ to move it." }
+}
 foreach ($dir in @("$QtDir\bin", $tools)) {
     if (-not (Test-Path $dir)) { throw "Missing $dir (see docs/DEVELOPMENT.md)" }
     if (($env:PATH -split ';') -notcontains $dir) { $env:PATH = "$dir;$env:PATH" }

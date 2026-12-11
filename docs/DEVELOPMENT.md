@@ -27,7 +27,7 @@ the same data.
 
 | | |
 |---|---|
-| `.\scripts\build.ps1` | Release build in `build\release`, runnable in place (windeployqt, libmpv, rqbit). `-Clean` starts over. |
+| `.\scripts\build.ps1` | Release build in `build\release`, runnable in place (windeployqt, libmpv, rqbit). `-Clean` starts over. With `PIERR_BUILD_DIR` set (for example a Dev Drive), `build\` is a junction to it, made by `scripts\env.ps1`; delete a plain `build\` folder to switch. |
 | `.\scripts\test.ps1` | Unit tests (`tests\*Test.cpp`, Qt Test). |
 | `.\scripts\package.ps1` | The installer, `dist\Pierr-<version>.msi`, and its sha256. |
 | `.\scripts\hidden-desktop.ps1 -Program build\release\pierr.exe -Arguments '--bench'` | Startup, scrolling, the player and memory, measured. Writes `bench.json` and screenshots to `%APPDATA%\Pierr-bench`. |
